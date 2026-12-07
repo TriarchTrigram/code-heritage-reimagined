@@ -92,7 +92,7 @@ export const LUCKY_DOMAINS = [
 export const LUCKY: FighterDef = {
   id: "vita", boss: "lucky", name: "Lucky", power: "The Luck Sovereign", role: "trickster",
   ability: "The god of fortune, in a green top hat and a long green cape, wielding the Luck Sword. Sixty techniques of clovers, coins, dice and charms, and any one of them can land lucky. Four phases: Base, Double or Nothing, Seven Leaves and Jackpot.",
-  color: CLOVER, body: DEEP, outline: GOLD, glow: MINT, hp: 2400, speed: 155,
+  color: CLOVER, body: DEEP, outline: GOLD, glow: MINT, hp: 2600, speed: 155,
   moves: LUCKY_DOMAINS.flatMap((domain) => domain.moves),
 };
 

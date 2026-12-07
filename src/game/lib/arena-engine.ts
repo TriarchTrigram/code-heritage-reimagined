@@ -2041,6 +2041,8 @@ function startMove(g: Game, f: Fighter, move: Move, target: Fighter) {
 
 /** How much each kind of fighter likes to guard rather than dodge. */
 const GUARD_LIKE: Record<FighterDef["role"], number> = { tank: 0.3, support: 0.25, control: 0.22, trickster: 0.1, attacker: 0.1 };
+/** How much sooner than usual a fighter reads an incoming attack and answers it. Absent means 1. */
+export const REACT_SPEED: Record<string, number> = { vita: 1.7 };
 const canGuard = (f: Fighter) => steady(f) && !f.jugg && f.guardCd <= 0 && f.guardT <= 0;
 /** Raise a guard toward a threat for a moment. `parry` is how long the parry window stays open (0 for a plain block). */
 function startGuard(f: Fighter, fromX: number, hold: number, parry: number) {
