@@ -1,0 +1,9 @@
+[
+ {"capability":"code","source":"React Router 7 on Cloudflare (Stencil)","outcome":"migrate","status":"verified","next_action":"none"},
+ {"capability":"schema: progress_saves","source":"Stencil data","outcome":"migrate","status":"verified","next_action":"none"},
+ {"capability":"records","source":"Stencil data","outcome":"migrate","status":"pending","next_action":"optional export of existing progress codes"},
+ {"capability":"auth","source":"better-auth (unused, no sign-in)","outcome":"not needed","status":"accepted","next_action":"none"},
+ {"capability":"AI own-power","source":"Stencil AI claude-haiku","outcome":"Lovable AI Gateway same model","status":"verified","next_action":"none"},
+ {"capability":"secret DEV_UNLOCK_ALL_CODE","source":"Stencil secrets","outcome":"process.env","status":"pending","next_action":"user adds secret"},
+ {"capability":"platform internal routes (scheduled, payments-probe, remotion)","source":"Stencil","outcome":"dropped, platform-specific and unused by app","status":"accepted","next_action":"none"}
+]

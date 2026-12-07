@@ -1,42 +1,14 @@
-/*
- * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * - Keep every @import in this top block, above @theme and the rest of the file. Install an
- *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
- *   build resolves @import from the filesystem. Load those with a <link> in the head() of
- *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
- */
 @import "tailwindcss" source(none);
-@source "../src";
 @import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@source "../src";
+
+
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Design system definition.
- *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
- */
-
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  /* ── shadcn base colours ──────────────────────────────────────── */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -53,10 +25,12 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-ring-offset-background: var(--background);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-ring-offset-background: var(--background);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -70,42 +44,221 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* ── surface hierarchy ────────────────────────────────────────── */
+  --color-background-secondary: var(--background-secondary);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-surface-elevated: var(--surface-elevated);
+
+  /* ── border hierarchy ─────────────────────────────────────────── */
+  --color-border-subtle: var(--border-subtle);
+  --color-border-muted: var(--border-muted);
+  --color-border-strong: var(--border-strong);
+
+  /* ── text hierarchy ───────────────────────────────────────────── */
+  --color-foreground-secondary: var(--foreground-secondary);
+
+  /* ── primary depth ────────────────────────────────────────────── */
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-muted: var(--primary-muted);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-tint: var(--primary-tint);
+
+  /* ── highlight: the second brand colour, a fill only ──────────── */
+  --color-cinema: var(--cinema);
+  --color-highlight: var(--highlight, var(--primary));
+  --color-highlight-foreground: var(--highlight-foreground, var(--primary-foreground));
+
+  /* ── focus & error ────────────────────────────────────────────── */
+  --color-focus-ring: var(--focus-ring);
+  --color-error: var(--error);
+  --color-error-foreground: var(--error-foreground);
+
+  /* ── typography ───────────────────────────────────────────────── */
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+  /* Readability floor: no text utility renders under 14px, so `text-xs` is the
+     same size as `text-sm` and captions differ by weight and colour instead. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: calc(1.25 / 0.875);
+
+  /* ── radius ───────────────────────────────────────────────────── */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: calc(var(--radius-xl) * 1.3);
+  --radius-3xl: calc(var(--radius-xl) * 1.6);
+  --radius-4xl: calc(var(--radius-xl) * 1.9);
+  --radius-full: var(--radius-full);
+
+  /* ── shadows ──────────────────────────────────────────────────── */
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  /* ── motion ───────────────────────────────────────────────────── */
+  --ease-standard: var(--ease-standard);
+  --ease-accelerate: var(--ease-accelerate);
+  --ease-decelerate: var(--ease-decelerate);
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-normal: var(--duration-normal);
+  --transition-duration-slow: var(--duration-slow);
+
+  /* ── spacing ──────────────────────────────────────────────────── */
+  --spacing: var(--spacing-base);
 }
 
+
+@layer components {
+  /* ── Stencil component refinements ───────────────────────────────
+     Subtle overrides applied globally across all generated apps.
+     Target data-slot attributes so component internals stay untouched. */
+
+  /* Cards: lift off the background with a hairline shadow */
+  [data-slot="card"] {
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Badges: slightly more padding, label-like rather than pill */
+  [data-slot="badge"] {
+    padding-inline: 0.5rem;
+    letter-spacing: 0.01em;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    line-height: max(1.5, var(--line-height-body, 1.5));
+    /* The viewport is viewport-fit=cover: an iPhone on its side puts the notch over one edge. */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+  }
+  /* Tailwind v4 Preflight no longer gives buttons a hand cursor; browsers never did. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="checkbox"]:not([aria-disabled="true"]),
+  [role="radio"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="combobox"]:not([aria-disabled="true"]),
+  [role="option"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]),
+  [role="menuitemcheckbox"]:not([aria-disabled="true"]),
+  [role="menuitemradio"]:not([aria-disabled="true"]),
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* iOS Safari zooms the page when a focused control is under 16px. Unlayered so it
+   beats any `text-sm` utility; stops at Tailwind's md breakpoint, where Input steps down. */
+@media (width < 48rem) {
+  input,
+  textarea,
+  select,
+  [role="combobox"],
+  [contenteditable]:not([contenteditable="false"]) {
+    font-size: 16px;
+  }
+}
+
+/* ---- theme (from theme.css) ---- */
+
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --cinema: oklch(0 0 0);
+  --radius: 0.75rem;
+  --radius-none: 0rem;
+  --radius-sm: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+  --background: oklch(0.965 0.025 88);
+  --foreground: oklch(0.24 0.045 275);
+  --card: oklch(0.995 0.008 90);
+  --card-foreground: oklch(0.24 0.045 275);
+  --popover: oklch(0.995 0.008 90);
+  --popover-foreground: oklch(0.24 0.045 275);
+  --primary: oklch(0.5 0.21 272);
+  --primary-foreground: oklch(0.99 0.01 90);
+  --secondary: oklch(0.92 0.045 86);
+  --secondary-foreground: oklch(0.24 0.045 275);
+  --muted: oklch(0.935 0.03 87);
+  --muted-foreground: oklch(0.45 0.04 275);
+  --accent: oklch(0.925 0.05 88);
+  --accent-foreground: oklch(0.24 0.045 275);
+  --destructive: oklch(0.56 0.22 27);
+  --destructive-foreground: oklch(0.99 0.01 90);
+  --border: oklch(0.82 0.045 84);
+  --input: oklch(0.74 0.05 84);
+  --ring: oklch(0.5 0.21 272);
+  --success: oklch(0.62 0.17 148);
+  --warning: oklch(0.78 0.16 72);
+  --chart-1: oklch(0.66 0.21 35);
+  --chart-2: oklch(0.6 0.17 245);
+  --chart-3: oklch(0.83 0.17 92);
+  --chart-4: oklch(0.65 0.18 148);
+  --chart-5: oklch(0.6 0.23 340);
+  --sidebar: oklch(0.945 0.035 87);
+  --sidebar-foreground: oklch(0.24 0.045 275);
+  --sidebar-primary: oklch(0.5 0.21 272);
+  --sidebar-primary-foreground: oklch(0.99 0.01 90);
+  --sidebar-accent: oklch(0.9 0.055 87);
+  --sidebar-accent-foreground: oklch(0.24 0.045 275);
+  --sidebar-border: oklch(0.82 0.045 84);
+  --sidebar-ring: oklch(0.5 0.21 272);
+  --background-secondary: oklch(0.94 0.035 87);
+  --surface-hover: color-mix(in srgb, var(--foreground) 6%, var(--background));
+  --surface-active: color-mix(in srgb, var(--foreground) 10%, var(--background));
+  --surface-elevated: oklch(1 0 0);
+  --border-subtle: oklch(0.91 0.035 86);
+  --border-muted: oklch(0.87 0.04 85);
+  --border-strong: oklch(0.24 0.045 275);
+  --foreground-secondary: oklch(0.36 0.045 275);
+  --primary-hover: color-mix(in srgb, var(--primary) 90%, var(--foreground));
+  --primary-muted: color-mix(in srgb, var(--primary) 15%, var(--background));
+  --primary-soft: color-mix(in srgb, var(--primary) 8%, var(--background));
+  --primary-tint: color-mix(in srgb, var(--primary) 6%, var(--background));
+  --highlight: oklch(0.87 0.17 92);
+  --highlight-foreground: oklch(0.24 0.045 275);
+  --focus-ring: oklch(0.5 0.21 272 / 0.45);
+  --error: oklch(0.56 0.22 27);
+  --error-foreground: oklch(0.99 0.01 90);
+  --font-display: Fredoka, "Baloo 2", ui-rounded, system-ui, sans-serif;
+  --font-sans: Nunito, ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
+  --font-weight-display: 600;
+  --shadow-sm: 0 2px 0 oklch(0.24 0.045 275);
+  --shadow-md: 0 4px 0 oklch(0.24 0.045 275);
+  --shadow-lg: 0 6px 0 oklch(0.24 0.045 275);
+  --line-height-display: 1.1;
+  --tracking-display: -0.02em;
+  --font-weight-body: 400;
+  --line-height-body: 1.5;
+  --tracking-body: 0em;
+  --font-weight-mono: 400;
+
+  /* ── motion ───────────────────────────────────────────────────── */
+  --duration-fast: 100ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+
+  /* ── spacing ──────────────────────────────────────────────────── */
+  --spacing-base: 0.25rem;
 }
 
 .dark {
@@ -142,15 +295,59 @@
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.551 0.027 264.364);
+  --success: oklch(0.696 0.145 145.59);
+  --warning: oklch(0.849 0.154 71.29);
+  --error: oklch(0.704 0.191 22.216);
+  --error-foreground: oklch(0.985 0 0);
 }
 
-@layer base {
-  * {
-    border-color: var(--color-border);
-  }
 
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-  }
+@keyframes title-rise {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
+  12% { opacity: 0.9; }
+  100% { transform: translate3d(var(--drift, 0), -18rem, 0) scale(0.35); opacity: 0; }
+}
+@keyframes title-sheen {
+  0%, 55% { background-position: -160% 0, 0 0; }
+  100% { background-position: 260% 0, 0 0; }
+}
+@keyframes title-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes title-glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.title-ember {
+  animation: title-rise var(--dur, 6s) linear var(--delay, 0s) infinite;
+  opacity: 0;
+}
+.title-sheen {
+  background-size: 250% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: -160% 0, 0 0;
+  animation: title-sheen 7s ease-in-out 1.5s infinite;
+}
+.title-marquee {
+  animation: title-marquee 70s linear infinite;
+}
+.title-pulse {
+  animation: title-glow 2.4s ease-in-out infinite;
+}
+.title-floor {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 3rem 3rem;
+  transform: perspective(28rem) rotateX(58deg);
+  transform-origin: top center;
+  mask-image: linear-gradient(to bottom, black 0%, transparent 85%);
+}
+.title-scanlines {
+  background-image: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-ember, .title-sheen, .title-marquee, .title-pulse { animation: none; }
+  .title-ember { display: none; }
 }

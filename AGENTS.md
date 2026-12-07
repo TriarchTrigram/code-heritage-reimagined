@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Game code under src/game is ported as-is from NPC Arena; change it in place, never rewrite it. Why: large hand-tuned engine.
+- `~/*` aliases `./src/*` (as well as `@/*`). Why: the ported game imports with `~/`.
+- tsconfig relaxes noUncheckedIndexedAccess, exactOptionalPropertyTypes, noPropertyAccessFromIndexSignature and noImplicitReturns to match the original project. Why: the ported code was written for those settings.
+- Game APIs are raw server routes under src/routes/api (progress-code, dev-mode, own-power) because the game's client code fetches those URLs.
+- progress_saves is service-role only (RLS on, no policies); only /api/progress-code touches it, storing a SHA-256 hash of the code.
