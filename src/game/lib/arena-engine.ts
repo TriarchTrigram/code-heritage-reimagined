@@ -2055,15 +2055,16 @@ function startGuard(f: Fighter, fromX: number, hold: number, parry: number) {
 }
 
 /** Split-second defence: counter a strike, shoot down a shot, dash through or out, or jump. Returns true when it acted. */
-function react(g: Game, f: Fighter, target: Fighter, dt: number) {
+export function react(g: Game, f: Fighter, target: Fighter, dt: number) {
   const s = f.scale;
+  const rs = REACT_SPEED[f.def.id] ?? 1;
   const dashReady = f.dashCd <= 0;
 
   // an enemy is winding up a close strike at me
   for (const o of g.fighters) {
     const oa = o.act;
     if (!o.alive || !foe(f, o) || !oa || oa.fired || oa.move.kind !== "melee" || oa.id === f.reacted) continue;
-    if (o.facing !== Math.sign(f.x - o.x) || Math.abs(o.x - f.x) > reachOf(oa.move, o.scale) + 40 * s || Math.abs(o.y - f.y) > 60 * s) continue;
+    if (o.facing !== Math.sign(f.x - o.x) || Math.abs(o.x - f.x) > reachOf(oa.move, o.scale) + 40 * rs * s || Math.abs(o.y - f.y) > 60 * s) continue;
     f.reacted = oa.id;
     const r = Math.random();
     const counter = bestMove(g, f, o, (m) => m.kind === "melee");
@@ -2092,13 +2093,13 @@ function react(g: Game, f: Fighter, target: Fighter, dt: number) {
     const d = Math.abs(p.x - f.x);
     const inBand = p.y > f.y - bodyH(f) - 20 && p.y < f.y + 10;
     // shoot it down from range for a power clash
-    if (d > 170 && d < 480 && steady(f) && Math.random() < dt * 3.2 * f.aggro) {
+    if (d > 170 && d < 480 && steady(f) && Math.random() < dt * 3.2 * f.aggro * rs) {
       const owner = g.fighters[p.owner];
       const tgt = owner?.alive ? owner : target;
       const shot = bestMove(g, f, tgt, (m) => m.kind === "projectile" || m.kind === "beam");
       if (shot) { startMove(g, f, shot, tgt); return true; }
     }
-    if (d < 150 && inBand && Math.random() < dt * 10) {
+    if (d < 150 && inBand && Math.random() < dt * 10 * rs) {
       if (dashReady && Math.random() < 0.55) return startDash(g, f, Math.sign(p.x - f.x) || f.facing); // through it
       if (canGuard(f) && Math.random() < 0.35 + GUARD_LIKE[f.def.role]) return startGuard(f, p.x, 0.35, Math.random() < 0.2 ? 0.2 : 0);
       if (f.onGround) { jump(f, f.walkDir); return true; }
@@ -2108,7 +2109,7 @@ function react(g: Game, f: Fighter, target: Fighter, dt: number) {
   // the ground is about to erupt under me
   for (const e of g.eruptions) {
     if (e.fired || !foe(f, g.fighters[e.owner]) || Math.abs(e.x - f.x) > (e.move.radius ?? 44) + 24) continue;
-    if (Math.random() < dt * 12) {
+    if (Math.random() < dt * 12 * rs) {
       const away = Math.sign(f.x - e.x) || -f.facing;
       if (dashReady) return startDash(g, f, away);
       f.walkDir = away;
