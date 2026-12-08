@@ -9,6 +9,7 @@ import { ASTRA, ASTRA_ROSTER_ID } from "./astra";
 import { DECEIT_EMPEROR, DECEIT_ROSTER_ID } from "./deceit-emperor";
 import { LUCKY, LUCKY_ROSTER_ID } from "./lucky";
 import { PRIMARY, PRIMARY_ROSTER_ID } from "./primary";
+import { HOLLOW, HOLLOW_ROSTER_ID } from "./hollow-sovereign";
 import {
   OWN_BURSTS, OWN_GLYPHS, OWN_MOTIONS, OWN_TRAILS, designLook,
   type OwnBurst, type OwnGlyph, type OwnMotion, type OwnTrail, type PShape,
@@ -112,7 +113,7 @@ export type Move = {
 };
 
 /** A Story boss's own body design, drawn by the engine on top of the stickman. */
-export type BossDesign = import("./celestial").CelestialId | "aegis" | "antimatter" | "maelstrom" | "magmaw" | "everwinter" | "riftmaker" | "hollow" | "blacksun" | "axiom" | "lanternmaw" | "sporemother" | "mnemovore" | "dustmoth" | "somnarch" | "hush" | "elderdark" | "perihelion" | "asterion" | "carina" | "vela" | "aeon" | "orogen" | "gnarlroot" | "ambrel" | "coilvast" | "anvilheart" | "primeva" | "zenith" | "tetrael" | "carnael" | "zenaeon" | "vinculum" | "obolus" | "campanel" | "ignifer" | "pentarch" | "nihil" | "dreamweaver" | "deceit" | "primary" | "astra" | "lucky";
+export type BossDesign = import("./celestial").CelestialId | "aegis" | "antimatter" | "maelstrom" | "magmaw" | "everwinter" | "riftmaker" | "hollow" | "blacksun" | "axiom" | "lanternmaw" | "sporemother" | "mnemovore" | "dustmoth" | "somnarch" | "hush" | "elderdark" | "perihelion" | "asterion" | "carina" | "vela" | "aeon" | "orogen" | "gnarlroot" | "ambrel" | "coilvast" | "anvilheart" | "primeva" | "zenith" | "tetrael" | "carnael" | "zenaeon" | "vinculum" | "obolus" | "campanel" | "ignifer" | "pentarch" | "nihil" | "dreamweaver" | "deceit" | "primary" | "astra" | "lucky" | "hollowsovereign";
 
 export type FighterDef = {
   id: Power;
@@ -1482,6 +1483,7 @@ export function defOf(id: RosterId): FighterDef {
   if (id === DECEIT_ROSTER_ID) return DECEIT_EMPEROR;
   if (id === LUCKY_ROSTER_ID) return LUCKY;
   if (id === PRIMARY_ROSTER_ID) return PRIMARY;
+  if (id === HOLLOW_ROSTER_ID) return HOLLOW;
   let d = hybridCache.get(id);
   if (!d) {
     const mine = parseCustomKey(id);

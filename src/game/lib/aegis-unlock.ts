@@ -78,3 +78,10 @@ export const PRIMARY_SAVE_KEY = "npc-arena-primary";
 const primary = godUnlock(PRIMARY_SAVE_KEY);
 export const recordPrimaryVictory = primary.recordVictory;
 export const usePrimary = primary.useUnlocked;
+
+/** Like Lucky, Hollow joins when his name is spoken in Deceit Emperor's riddles. */
+export const HOLLOW_SAVE_KEY = "npc-arena-hollow-sovereign";
+const hollow = godUnlock(HOLLOW_SAVE_KEY);
+export const unlockHollow = hollow.unlock;
+export const recordHollowVictory = hollow.recordVictory;
+export const useHollow = hollow.useUnlocked;

@@ -13,6 +13,7 @@ import { ASTRA_PHASES } from "./astra";
 import { DECEIT_PHASES } from "./deceit-emperor";
 import { LUCKY_PHASES } from "./lucky";
 import { PRIMARY_PHASES } from "./primary";
+import { HOLLOW_PHASES } from "./hollow-sovereign";
 import { ZENAEON_PHASES } from "./zenaeon";
 import { CARNAEL, CARNAEL_PHASES } from "./carnael";
 import { VINCULUM, VINCULUM_PHASES } from "./vinculum";
@@ -1221,6 +1222,7 @@ export const BOSS_PHASES: Partial<Record<BossDesign, Form[]>> = {
   lucky: LUCKY_PHASES,
   // the Threefold God, called by Magneto, Hydro and Electro or Lux in a Free-for-all (primary.ts)
   primary: PRIMARY_PHASES,
+  hollowsovereign: HOLLOW_PHASES,
   // Zenith's consort and Nadir's mother, summoned by typing her name in the arena (astra.ts)
   astra: ASTRA_PHASES,
 };

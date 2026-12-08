@@ -112,6 +112,7 @@ const BOSS_STANCE: Record<BossDesign, Pose> = {
   lucky: { t: 0.04, aF1: 1.1, aF2: 0.5, aB1: -0.9, aB2: -1.9, lF1: 0.34, lF2: -0.06, lB1: -0.3, lB2: -0.06 },
   // Primary: wide and square, both fists low and ready, like three forces held in one body
   primary: { t: 0.08, aF1: 0.9, aF2: 1.6, aB1: -0.9, aB2: -1.5, lF1: 0.4, lF2: -0.08, lB1: -0.4, lB2: -0.08 },
+  hollowsovereign: { t: 0.18, aF1: 1.0, aF2: 1.45, aB1: 0.5, aB2: 1.1, lF1: 0.42, lF2: -0.05, lB1: -0.35, lB2: -0.2 },
   dreamweaver: { t: -0.04, aF1: 1.1, aF2: 0.7, aB1: -0.9, aB2: -0.5, lF1: 0.2, lF2: -0.05, lB1: -0.2, lB2: -0.05 },
   nihil: { t: -0.08, aF1: -0.55, aF2: 0.35, aB1: -0.5, aB2: 0.4, lF1: 0.12, lF2: 0, lB1: -0.12, lB2: 0 },
   // Nullshade: tall and still, arms held low and open, palms out
@@ -198,6 +199,7 @@ const BOSS_IDLE: Record<BossDesign, Idle> = {
   deceit: { hz: 0.8, t: 0.02, aF: 0.06, aB: 0.03, l: 0.015 },
   lucky: { hz: 1.1, t: 0.02, aF: 0.05, aB: 0.04, l: 0.02, alt: true },
   primary: { hz: 1, t: 0.025, aF: 0.06, aB: 0.06, l: 0.02 },
+  hollowsovereign: { hz: 0.8, t: 0.04, aF: 0.05, aB: 0.08, l: 0.02, alt: true },
   dreamweaver: { hz: 0.5, t: 0.03, aF: 0.1, aB: 0.1, l: 0.02, alt: true },
   nihil: { hz: 0.6, t: 0.008, aF: 0.01, aB: 0.01, l: 0.008 },
   // Nullshade's hands drift in opposition, matter against antimatter

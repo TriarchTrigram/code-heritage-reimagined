@@ -2798,6 +2798,11 @@ function deceitSpread(u: number, s: number) {
 }
 
 export const BOSS_INTROS: Record<BossDesign, IntroSpec> = {
+  hollowsovereign: {
+    len: 2.2, hit: 0.72, shake: 10, wave: ["hsl(164 68% 38%)", "hsl(158 82% 77%)"],
+    body: (u, s) => base(u < 0.72 ? "crouch" : "stance", { dy: (1 - easeOut(seg(u, 0.2, 0.72))) * 95 * s, sy: 0.15 + 0.85 * easeOut(seg(u, 0.2, 0.72)), alpha: seg(u, 0.12, 0.4) }),
+    bursts: [{ at: 0.72, n: 28, spd: 360, shape: "drop", a: "hsl(164 68% 38%)", b: "hsl(158 82% 77%)", grav: 420, add: false, from: "feet", dir: "flat" }],
+  },
   // Vespera: three small moons start circling the spot on tilted orbits; far off, a gold star swings round them on a
   // shrinking orbit, one and a half turns, and slings itself down onto the spot as Vespera. The moons snap into her.
   vespera: {

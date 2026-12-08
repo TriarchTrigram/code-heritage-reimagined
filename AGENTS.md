@@ -32,6 +32,7 @@ use the editor.
 ## Project rules
 - Game code under src/game is ported as-is from NPC Arena; change it in place, never rewrite it. Why: large hand-tuned engine.
 - Fighter-specific defensive timing uses the engine's REACT_SPEED multiplier in react (exported for deterministic combat tests); unspecified fighters default to 1. Why: tune one fighter without changing everyone else's reactions.
+- New secret god definitions, moves, phases, and canvas art live in their own browser-safe module and register with the existing engine and riddle unlock flow. Why: preserve the ported engine and keep new gods distinct from Story bosses.
 - `~/*` aliases `./src/*` (as well as `@/*`). Why: the ported game imports with `~/`.
 - tsconfig relaxes noUncheckedIndexedAccess, exactOptionalPropertyTypes, noPropertyAccessFromIndexSignature and noImplicitReturns to match the original project. Why: the ported code was written for those settings.
 - Game APIs are raw server routes under src/routes/api (progress-code, dev-mode, own-power) because the game's client code fetches those URLs.
