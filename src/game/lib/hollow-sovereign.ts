@@ -106,9 +106,9 @@ export const HOLLOW: FighterDef = {
   color: GOO, body: INK, outline: BONE, glow: LIGHT, hp: 2600, speed: 155, moves: HOLLOW_ALL_MOVES,
 };
 export const HOLLOW_PHASES: Form[] = [
-  { kind: "phase", power: "umbra", step: 2, title: "LIVING MIRE", blurb: "Hollow Goo climbs the scythe. The ground becomes a living weapon.", at: 0.75, a: GOO, b: LIGHT, glow: LIGHT, dmg: 1.1, cd: 0.85, speed: 1.1 },
-  { kind: "phase", power: "umbra", step: 3, title: "THE SUNKEN ARMORY", blurb: "Liquid blades rise from the depths around the Sovereign.", at: 0.5, a: LIGHT, b: BONE, dmg: 1.2, cd: 0.72, speed: 1.18, dodge: 0.12 },
-  { kind: "phase", power: "umbra", step: 4, title: "REAPING SOVEREIGNTY", blurb: "The Reaping Harvest awakens. There is nowhere beyond Hollow's reach.", at: 0.25, a: BONE, b: GOO, dmg: 1.34, cd: 0.62, speed: 1.28, act: 1.3 },
+  { kind: "phase", power: "umbra", step: 2, title: "LIVING MIRE", blurb: "Hollow Goo climbs the scythe. The ground becomes a living weapon.", at: 0.75, body: INK, a: GOO, b: LIGHT, glow: LIGHT, dmg: 1.1, kb: 1, cd: 0.85, speed: 1.1, act: 1, moves: [] },
+  { kind: "phase", power: "umbra", step: 3, title: "THE SUNKEN ARMORY", blurb: "Liquid blades rise from the depths around the Sovereign.", at: 0.5, body: INK, a: LIGHT, b: BONE, glow: LIGHT, dmg: 1.2, kb: 1, cd: 0.72, speed: 1.18, act: 1, dodge: 0.12, moves: [] },
+  { kind: "phase", power: "umbra", step: 4, title: "REAPING SOVEREIGNTY", blurb: "The Reaping Harvest awakens. There is nowhere beyond Hollow's reach.", at: 0.25, body: INK, a: BONE, b: GOO, glow: LIGHT, dmg: 1.34, kb: 1, cd: 0.62, speed: 1.28, act: 1.3, moves: [] },
 ];
 
 for (const m of HOLLOW_ALL_MOVES) {
