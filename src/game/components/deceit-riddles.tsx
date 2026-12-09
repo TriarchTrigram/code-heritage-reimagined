@@ -10,8 +10,9 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "~/components/ui/sheet";
 import { DECEIT_RIDDLES, solvesRiddle } from "~/game/lib/deceit-emperor";
-import { unlockDeceitEmperor, unlockLucky, useDeceitEmperor, useLucky } from "~/game/lib/aegis-unlock";
+import { unlockDeceitEmperor, unlockLucky, unlockHollow, useDeceitEmperor, useLucky, useHollow } from "~/game/lib/aegis-unlock";
 import { saysLucky } from "~/game/lib/lucky";
+import { saysHollow } from "~/game/lib/hollow-sovereign";
 
 const GOLD = "hsl(44 92% 62%)";
 
@@ -30,9 +31,13 @@ type LuckyStage = "silence" | "knows" | "joined";
 const SILENCE_MS = 1800;
 const KNOWS_MS = 2600;
 
-export function DeceitKey({ className, onSolved, onFight, onLucky, onFightLucky }: { className?: string; onSolved: () => void; onFight: () => void; onLucky: () => void; onFightLucky: () => void }) {
+export function DeceitKey({ className, onSolved, onFight, onLucky, onFightLucky, onHollow, onFightHollow }: { className?: string; onSolved: () => void; onFight: () => void; onLucky: () => void; onFightLucky: () => void; onHollow: () => void; onFightHollow: () => void }) {
   const unlocked = useDeceitEmperor();
   const luckyUnlocked = useLucky();
+  const hollowUnlocked = useHollow();
+  const [voiceGod, setVoiceGod] = useState<"lucky" | "hollow">("lucky");
+  const onHollowRef = useRef(onHollow);
+  onHollowRef.current = onHollow;
   const [luckyStage, setLuckyStage] = useState<LuckyStage | null>(null);
   const onLuckyRef = useRef(onLucky);
   onLuckyRef.current = onLucky;
@@ -57,16 +62,28 @@ export function DeceitKey({ className, onSolved, onFight, onLucky, onFightLucky 
     if (luckyStage === "knows") {
       const id = window.setTimeout(() => {
         setLuckyStage("joined");
-        if (unlockLucky()) onLuckyRef.current();
+        if (voiceGod === "hollow") {
+          setOpen(false);
+          setLuckyStage(null);
+          if (unlockHollow()) onHollowRef.current();
+        } else if (unlockLucky()) onLuckyRef.current();
       }, KNOWS_MS);
       return () => window.clearTimeout(id);
     }
-  }, [luckyStage]);
+  }, [luckyStage, voiceGod]);
 
   const answer = (e: React.FormEvent) => {
     e.preventDefault();
     if (!typed.trim()) return;
+    if (saysHollow(typed) && !hollowUnlocked && luckyStage === null) {
+      setVoiceGod("hollow");
+      setTyped("");
+      setNote(null);
+      setLuckyStage("silence");
+      return;
+    }
     if (saysLucky(typed) && !luckyUnlocked && luckyStage === null) {
+      setVoiceGod("lucky");
       setTyped("");
       setNote(null);
       setLuckyStage("silence");
@@ -87,7 +104,8 @@ export function DeceitKey({ className, onSolved, onFight, onLucky, onFightLucky 
     if (unlockDeceitEmperor()) onSolved();
   };
 
-  const riddle = DECEIT_RIDDLES[step]!;
+  const riddle = DECEIT_RIDDLES[step];
+  if (!riddle) return null;
   const done = unlocked || justSolved;
   const answerField = (id: string, label: string) => (
     <div className="flex flex-col gap-2">
@@ -135,12 +153,12 @@ export function DeceitKey({ className, onSolved, onFight, onLucky, onFightLucky 
           <SheetBody className="gap-6">
             {luckyStage ? (
               <section className="flex flex-col gap-4" data-lucky-voice aria-live="polite">
-                <Text key={luckyStage === "silence" ? "silence" : "knows"} id={luckyStage === "silence" ? "lucky.silence" : "lucky.knows"} as="p" role="status" className="max-w-prose font-display text-2xl text-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300" />
+                <Text key={luckyStage === "silence" ? "silence" : "knows"} id={`${voiceGod}.${luckyStage === "silence" ? "silence" : "knows"}`} as="p" role="status" className="max-w-prose font-display text-2xl text-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300" />
                 {luckyStage === "joined" && (
                   <>
-                    <Text id="lucky.joined" as="p" className="max-w-prose text-base text-foreground-secondary" />
-                    <Button type="button" className="self-start" onClick={() => { setOpen(false); setLuckyStage(null); onFightLucky(); }}>
-                      <Text id="lucky.fight" />
+                    <Text id={`${voiceGod}.joined`} as="p" className="max-w-prose text-base text-foreground-secondary" />
+                    <Button type="button" className="self-start" onClick={() => { setOpen(false); setLuckyStage(null); if (voiceGod === "hollow") onFightHollow(); else onFightLucky(); }}>
+                      <Text id={`${voiceGod}.fight`} />
                     </Button>
                   </>
                 )}
@@ -151,7 +169,7 @@ export function DeceitKey({ className, onSolved, onFight, onLucky, onFightLucky 
                 <Button type="button" className="self-start" onClick={() => { setOpen(false); onFight(); }}>
                   <Text id="deceit.fight" />
                 </Button>
-                {!luckyUnlocked && (
+                {(!luckyUnlocked || !hollowUnlocked) && (
                   <form onSubmit={answer} className="flex flex-col gap-4">
                     {answerField("deceit-whisper", whisperLabel)}
                     {note === "wrong" && <Text id="deceit.wrong" as="p" role="alert" className="text-sm font-bold text-error" />}
@@ -172,6 +190,14 @@ export function DeceitKey({ className, onSolved, onFight, onLucky, onFightLucky 
                 <Text id="lucky.alreadyServes" as="p" className="text-sm text-foreground-secondary" />
                 <Button type="button" variant="outline" className="self-start" onClick={() => { setOpen(false); onFightLucky(); }}>
                   <Text id="lucky.fight" />
+                </Button>
+              </section>
+            )}
+            {hollowUnlocked && luckyStage === null && (
+              <section className="flex flex-col gap-3 border-t-2 border-border-subtle pt-6" data-hollow-fight>
+                <Text id="hollow.alreadyServes" as="p" className="text-sm text-foreground-secondary" />
+                <Button type="button" variant="outline" className="self-start" onClick={() => { setOpen(false); onFightHollow(); }}>
+                  <Text id="hollow.fight" />
                 </Button>
               </section>
             )}

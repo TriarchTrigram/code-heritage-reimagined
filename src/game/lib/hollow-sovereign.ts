@@ -98,7 +98,7 @@ export const HOLLOW_DEPTHS: Move[] = [
 ];
 
 export const HOLLOW_ALL_MOVES = [...HOLLOW_SCYTHE, ...HOLLOW_GOO, ...HOLLOW_DEPTHS];
-export const HOLLOW_ROSTER_ID = "secret:hollow-sovereign";
+export const HOLLOW_ROSTER_ID = "secret:hollowsovereign";
 export const saysHollow = (typed: string): boolean => typed.toLowerCase().replace(/[^a-z]/g, "") === "hollow";
 export const HOLLOW: FighterDef = {
   id: "umbra", boss: "hollowsovereign", name: "Hollow", power: "The Hollow Sovereign", role: "attacker",

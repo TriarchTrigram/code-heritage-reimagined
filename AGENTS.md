@@ -37,3 +37,5 @@ use the editor.
 - tsconfig relaxes noUncheckedIndexedAccess, exactOptionalPropertyTypes, noPropertyAccessFromIndexSignature and noImplicitReturns to match the original project. Why: the ported code was written for those settings.
 - Game APIs are raw server routes under src/routes/api (progress-code, dev-mode, own-power) because the game's client code fetches those URLs.
 - progress_saves is service-role only (RLS on, no policies); only /api/progress-code touches it, storing a SHA-256 hash of the code.
+
+- Secret gods use `secret:${boss}` roster IDs matching their design key across selection and results. Why: avoid resolving a saved god to the default fighter.
