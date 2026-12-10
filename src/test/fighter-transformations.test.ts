@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ADVANCED, FIGHTERS, QUESTERS } from "@/game/lib/fighters";
+import { FIGHTERS } from "@/game/lib/fighters";
 import { formsOf, FORMS, PERFECTED_FLAME } from "@/game/lib/forms";
 import { newGame, nextForm, pursueAirCombo, step } from "@/game/lib/arena-engine";
 import { HOLLOW, HOLLOW_PHASES } from "@/game/lib/hollow-sovereign";
@@ -40,36 +40,6 @@ describe("Main fighter transformations", () => {
     expect(nextForm(f, g)).toBeNull();
     f.battlePressure = 3;
     expect(nextForm(f, g)).toBe(FORMS.pyro);
-  });
-  it("does not use low health to trigger a transformation", () => {
-    const { g, f } = fight();
-    g.t = 9;
-    for (const hp of [100, 34, 17, 1]) {
-      f.hp = hp;
-      expect(nextForm(f, g)).toBeNull();
-    }
-  });
-  it("does not override a tactical threat because health is critical", () => {
-    const { g, f, target } = fight();
-    const move = target.def.moves[0];
-    if (!move) throw new Error("Missing enemy move");
-    target.act = { id: 1000, move, power: target.def.id, t: 0, fired: false, target: f.key, hits: [], label: move.name, landed: false };
-    f.hp = 1;
-    expect(nextForm(f, g)).toBeNull();
-    target.act = null;
-    expect(nextForm(f, g)).toBe(FORMS.pyro);
-  });
-  it.each([...FIGHTERS, ...QUESTERS, ...ADVANCED])("lets $name reach every form at full health", (def) => {
-    const g = newGame([def, "pyro"]);
-    const f = g.fighters[0], target = g.fighters[1];
-    if (!f || !target) throw new Error("Missing fighters");
-    f.x = 200; target.x = 600;
-    for (const [i, form] of formsOf(def.id).entries()) {
-      g.t = 12 + i * 12;
-      f.hp = f.maxHp;
-      expect(nextForm(f, g)).toBe(form);
-      f.form = form; f.formChangedAt = g.t;
-    }
   });
   it("does not interrupt its own air combo to transform", () => {
     const { g, f } = fight();

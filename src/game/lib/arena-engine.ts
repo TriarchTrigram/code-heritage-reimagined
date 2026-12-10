@@ -669,8 +669,8 @@ const isDarkForm = (k?: FormKind) => k === "nightmare" || k === "surge";
  * A Story boss has its own phases instead (BOSS_PHASES in bosses.ts), taken one at a time as its health runs down. */
 export function nextForm(f: Fighter, g?: Game): Form | null {
   if (f.def.parents || f.def.custom || f.def.minion || f.master != null) return null;
+  const share = f.hp / f.maxHp;
   if (f.def.boss) {
-    const share = f.hp / f.maxHp;
     if (f.form && (f.def.boss === "zenith" || f.def.boss === "carnael")) {
       const cosmicChain = COSMIC_PHASES[f.def.boss];
       const ci = cosmicChain.indexOf(f.form);
@@ -691,12 +691,12 @@ export function nextForm(f: Fighter, g?: Game): Form | null {
   if (!nx || !g || g.t < 6 || g.t - (f.formChangedAt ?? 0) < 8) return null;
   const target = chooseTarget(g, f);
   if (!target || !f.onGround || f.clashAir || f.kneelT > 0 || f.status.freeze > g.t || f.status.stun > g.t) return null;
-  // Choose forms from combat experience and enemy power, never from remaining health.
-  const ready = (f.battlePressure ?? 0) >= 3 || !!target.form || g.t >= 12 + (i + 1) * 12;
+  // Read the fight: damage sustained, repeated pressure, an opponent powering up, or a long stalemate.
+  const ready = share <= nx.at || (f.battlePressure ?? 0) >= 3 || !!target.form || g.t >= 12 + (i + 1) * 12;
   if (!ready || f.act || f.dashT > 0 || f.comboT > 0) return null;
   const opening = Math.abs(target.x - f.x) > 220 * f.scale || isOpen(g, target);
   const threatened = !!target.act && !target.act.fired && target.act.target === f.key;
-  return !threatened && (opening || f.hurtT <= 0) ? nx : null;
+  return (!threatened && (opening || f.hurtT <= 0)) || share < 0.18 ? nx : null;
 }
 /** The particle a form's power gathers in as, when it is not the element's own. */
 const FORM_SPARK: Partial<Record<FormKind, PShape>> = { perfected: "ember", awakened: "star", mystic: "glyph", super: "star", hyper: "star" };
