@@ -522,7 +522,7 @@
     },
     "forms": {
       "title": "Forms",
-      "subtitle": "Pushed low, every fighter breaks into its form once per fight: new colours, new stats and two new moves. Hybrids and bosses don't transform.",
+      "subtitle": "Main fighters have four forms. Other fighters keep their signature forms; bosses retain their own phases.",
       "rage": "Hits harder and moves faster.",
       "perfected": "Pyro only, after Blue Flame.",
       "awakened": "Slowly heals while fighting.",

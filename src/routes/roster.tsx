@@ -34,7 +34,7 @@ import { useDevUnlocks } from "~/game/lib/dev-unlocks";
 import { QUESTS, useQuests, useUnlocked, zenithJoined } from "~/game/lib/quests";
 import { ZENITH } from "~/game/lib/zenith";
 import { FighterPortrait } from "~/game/components/quest-scenes";
-import { FORMS, FORM_NAME, HYPER_FORM, PERFECTED_FLAME, formsOf, type Form, type FormKind } from "~/game/lib/forms";
+import { FORM_NAME, formsOf, type Form, type FormKind } from "~/game/lib/forms";
 import { useHybrids } from "~/game/lib/hybrids";
 import { FusionSheet, HybridParents } from "~/game/components/fusion-sheet";
 import { ProgressCodeSheet } from "~/game/components/progress-code-sheet";
@@ -129,7 +129,7 @@ function FighterCard({ fighter, index, quest = false, newgen = false, fourth = f
         </div>
         {boss
           ? (BOSS_PHASES[boss] ?? []).map((fm) => <FormBlock key={fm.title} form={fm} />)
-          : !hybrid && formsOf(fighter.id).map((fm) => <FormBlock key={fm.kind} form={fm} />)}
+          : !hybrid && formsOf(fighter.id).map((fm) => <FormBlock key={fm.title} form={fm} />)}
         <div className="mt-auto border-t-2 border-border-subtle pt-4">
           <Text id="roster.card.moves" vars={{ count: fighter.moves.length }} as="p" className="text-xs uppercase tracking-widest text-muted-foreground tabular-nums" />
           <ul className="mt-2 flex flex-col gap-2">
@@ -172,7 +172,7 @@ function FormBlock({ form }: { form: Form }) {
         <span className="text-sm font-extrabold tracking-wide text-foreground">{form.title}</span>
       </div>
       <p className="mt-2 text-sm text-foreground-secondary">{form.blurb}</p>
-      <Text id="roster.card.formAt" vars={{ at: Math.round(form.at * 100) }} as="p" className="mt-1 text-xs text-muted-foreground tabular-nums" />
+      {form.kind === "phase" && <Text id="roster.card.formAt" vars={{ at: Math.round(form.at * 100) }} as="p" className="mt-1 text-xs text-muted-foreground tabular-nums" />}
       <ul className="mt-2 flex flex-col gap-1">
         {form.moves.map((m) => (
           <li key={m.id} className="flex items-baseline justify-between gap-3 text-sm">
@@ -195,7 +195,7 @@ function FormsOverview() {
       <Text id="roster.forms.subtitle" as="p" className="-mt-2 mb-6 max-w-prose text-foreground-secondary" />
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {FORM_GROUPS.map((kind) => {
-          const members = kind === "perfected" ? [PERFECTED_FLAME] : kind === "hyper" ? [HYPER_FORM] : [...FIGHTERS, ...QUESTERS].map((f) => FORMS[f.id]).filter((fm) => fm.kind === kind);
+          const members = [...FIGHTERS, ...QUESTERS].flatMap((f) => formsOf(f.id)).filter((fm) => fm.kind === kind);
           return (
             <li key={kind}>
               <Panel className="h-full">
@@ -204,7 +204,7 @@ function FormsOverview() {
                   <Text id={`roster.forms.${kind}` as StringKey} as="p" className="text-sm text-muted-foreground" />
                   <ul className="flex flex-col gap-2">
                     {members.map((fm) => (
-                      <li key={fm.power + fm.kind} className="flex items-center gap-2 text-sm">
+                      <li key={fm.power + fm.title} className="flex items-center gap-2 text-sm">
                         <span aria-hidden="true" className="size-3 shrink-0 rounded-full border-2 border-foreground" style={{ background: kind === "perfected" ? `linear-gradient(90deg, ${fm.a} 50%, ${fm.b} 50%)` : kind === "hyper" ? "conic-gradient(hsl(0 90% 65%), hsl(60 90% 65%), hsl(120 80% 60%), hsl(190 90% 65%), hsl(260 90% 70%), hsl(320 90% 70%), hsl(0 90% 65%))" : fm.a }} />
                         <span className="font-semibold text-foreground">{[...FIGHTERS, ...QUESTERS].find((f) => f.id === fm.power)?.name}</span>
                         <span className="ml-auto truncate text-xs text-muted-foreground">{fm.title}</span>

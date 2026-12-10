@@ -651,8 +651,8 @@ const FX: Record<Power, { shape: PShape; add: boolean; grav: number }> = advFill
 });
 
 // ---------- Forms ----------
-/** Pushed low, every original fighter breaks into its form once per fight (app/lib/forms.ts): Rage, Awakened, Mastery or Mystic.
- * A cutscene pauses the match, then they fight on recoloured, stronger and with 2 new moves. Pyro can go on into Perfected Flame. */
+/** Fighters choose successive forms tactically. Bosses retain their phase thresholds.
+ * A cutscene pauses the match, then they fight on recoloured, stronger and with new moves. */
 type Rage = Form;
 
 const CUT_TIME = 2.7;
@@ -667,7 +667,7 @@ const shrugsOff = (f: Fighter, st?: StatusEffect) => (st === "stun" || st === "f
 const isDarkForm = (k?: FormKind) => k === "nightmare" || k === "surge";
 /** The form a fighter breaks into now, if any. Forms only belong to the pure fighters, not to a hybrid or a boss carrying their power.
  * A Story boss has its own phases instead (BOSS_PHASES in bosses.ts), taken one at a time as its health runs down. */
-function nextForm(f: Fighter): Form | null {
+export function nextForm(f: Fighter, g?: Game): Form | null {
   if (f.def.parents || f.def.custom || f.def.minion || f.master != null) return null;
   const share = f.hp / f.maxHp;
   if (f.def.boss) {
@@ -684,12 +684,19 @@ function nextForm(f: Fighter): Form | null {
     const next = phases[f.form ? phases.indexOf(f.form) + 1 : 0];
     return next && share <= next.at ? next : null;
   }
-  if (!f.form) { const fm = FORMS[f.def.id]; return fm && share <= fm.at ? fm : null; }
-  // a fighter with a second step (Pyro's Perfected Flame, Turbo's Hyper Form) takes it once pushed further
   const chain = formsOf(f.def.id);
-  const i = chain.indexOf(f.form);
-  const nx = i >= 0 ? chain[i + 1] : undefined;
-  return nx && share <= nx.at ? nx : null;
+  const i = f.form ? chain.indexOf(f.form) : -1;
+  if (f.form && i < 0) return null;
+  const nx = chain[i + 1];
+  if (!nx || !g || g.t < 6 || g.t - (f.formChangedAt ?? 0) < 8) return null;
+  const target = chooseTarget(g, f);
+  if (!target || !f.onGround || f.clashAir || f.kneelT > 0 || f.status.freeze > g.t || f.status.stun > g.t) return null;
+  // Read the fight: damage sustained, repeated pressure, an opponent powering up, or a long stalemate.
+  const ready = share <= nx.at || (f.battlePressure ?? 0) >= 3 || !!target.form || g.t >= 12 + (i + 1) * 12;
+  if (!ready || f.act || f.dashT > 0 || f.comboT > 0) return null;
+  const opening = Math.abs(target.x - f.x) > 220 * f.scale || isOpen(g, target);
+  const threatened = !!target.act && !target.act.fired && target.act.target === f.key;
+  return (!threatened && (opening || f.hurtT <= 0)) || share < 0.18 ? nx : null;
 }
 /** The particle a form's power gathers in as, when it is not the element's own. */
 const FORM_SPARK: Partial<Record<FormKind, PShape>> = { perfected: "ember", awakened: "star", mystic: "glyph", super: "star", hyper: "star" };
@@ -755,6 +762,8 @@ export type Fighter = {
   jugg: boolean; hoverY: number;
   // Form (Rage, Awakened, Mastery, Mystic, Perfected Flame): on for the rest of the fight once it fires; rageT times Aero's gusts
   form: Form | null; rageT: number;
+  /** Match-local experience: sustained enemy pressure and the last transformation's combat time. */
+  battlePressure?: number; formChangedAt?: number;
   /** Zenith and Astra only: the mode they are fighting in and seconds until they weigh changing it. */
   stance?: GodStance; stanceT?: number;
   /** Astra only: seconds left of the shield the dark gives her as Eclipse Mode takes hold. */
@@ -1228,6 +1237,28 @@ function m1Clash(g: Game, a: Fighter, b: Fighter) {
   g.hitstop = Math.max(g.hitstop, 0.13);
 }
 
+/** Chase a launched opponent instead of waiting for a random jump or air dash. */
+export function pursueAirCombo(g: Game, f: Fighter, target: Fighter): boolean {
+  if (target.onGround || target.jugg || f.jugg || f.act || f.dashT > 0 || f.clashAir || f.kneelT > 0 || f.airHits >= AIR_COMBO_MAX) return false;
+  const gap = Math.abs(target.x - f.x);
+  if (gap > 320 * f.scale || Math.abs(target.y - f.y) > 260 * f.scale) return false;
+  const ready = f.def.moves.some((m) => m.kind === "melee" && f.cds[m.id] <= 0);
+  if (!ready && f.comboT <= 0) return false;
+  f.facing = target.x >= f.x ? 1 : -1;
+  if (f.onGround) {
+    jump(f, f.facing);
+    f.comboT = 0.9;
+    f.think = 0;
+    return true;
+  }
+  if (!f.airDashed && gap > 85 * f.scale && Math.abs(target.y - f.y) < 110 * f.scale && startDash(g, f, f.facing)) {
+    f.comboT = 0.8;
+    f.think = 0;
+    return true;
+  }
+  return false;
+}
+
 function startDash(g: Game, f: Fighter, dir: number) {
   if (f.dashCd > 0 || f.dashT > 0 || f.kneelT > 0 || f.clashAir) return false;
   if (!f.onGround && !f.jugg) {
@@ -1436,7 +1467,7 @@ function landHit(g: Game, a: Fighter, o: Fighter, move: Move, power: Power, dir:
     }
   }
   // raging Electro juggles: an air strike pops them up and he follows for the next one
-  if (rg && a.def.id === "electro" && move.kind === "melee" && !a.onGround && !o.jugg) {
+  if (rg && a.def.id === "electro" && move.kind === "melee" && !blocked && !a.onGround && !o.jugg) {
     o.vy = Math.min(o.vy, -430);
     o.onGround = false;
     a.vy = -360;
@@ -1447,7 +1478,7 @@ function landHit(g: Game, a: Fighter, o: Fighter, move: Move, power: Power, dir:
   // air combos, for everyone: a launcher (a close strike with big lift) sends the attacker jumping after the target,
   // and each air strike on an airborne foe keeps them up for the next one, up to AIR_COMBO_MAX hits before gravity wins
   if (move.kind === "melee" && !blocked && !o.jugg && !a.jugg && !o.onGround) {
-    if (a.onGround && (move.lift ?? 0) <= -600) {
+    if (a.onGround && (move.lift ?? 0) <= -260) {
       a.vy = -820; a.onGround = false; a.airDashed = false; a.airHits = 0; a.comboT = 0.9; a.think = 0;
     } else if (!a.onGround && a.airHits < AIR_COMBO_MAX) {
       a.airHits++;
@@ -1985,6 +2016,8 @@ function scoreMove(g: Game, f: Fighter, m: Move, target: Fighter) {
   if (m.eclipse) sc = g.eclipseUntil > g.t ? -10 : 30;
   if (m.kind === "annihilate") sc += 8;
   if (f.comboT > 0 && m.kind === "melee") sc += 14;
+  if (!target.onGround && !f.onGround && m.kind === "melee" && f.airHits < AIR_COMBO_MAX) sc += 24;
+  if (target.onGround && f.onGround && m.kind === "melee" && (m.lift ?? 0) <= -260) sc += 9;
   const close = m.kind === "melee" || m.kind === "blink" || m.kind === "dash";
   const open = isOpen(g, target);
   // a raised guard: break it with something heavy, don't feed it light blows
@@ -2005,7 +2038,7 @@ function bestMove(g: Game, f: Fighter, target: Fighter, only?: (m: Move) => bool
   const candidates = usableMoves(g, f, target).filter((m) => !only || only(m));
   if (!candidates.length) return null;
   // Fighters with huge arsenals (like Nihil's 52 moves) rotate through least-used moves so no technique gets starved.
-  if (f.def.moves.length > 12) {
+  if (f.def.boss && f.def.moves.length > 12) {
     const minUses = Math.min(...candidates.map((m) => f.moveUses[m.id] ?? 0));
     const fresh = candidates.filter((m) => (f.moveUses[m.id] ?? 0) === minUses);
     const urgent = fresh.find((m) => (m.kind === "heal" && f.hp / f.maxHp < (m.below ?? 0.5)) || m.kind === "warp");
@@ -2157,6 +2190,7 @@ function rageAura(g: Game, f: Fighter, rg: Rage, dt: number) {
 /** Pushed to the limit: the match pauses for the transformation, and the form's new moves join the fighter's own. */
 function startForm(g: Game, f: Fighter, fm: Form) {
   f.form = fm;
+  if (!f.def.boss) { f.formChangedAt = g.t; f.battlePressure = 0; }
   f.rageT = 0.6;
   const known = new Set(f.def.moves.map((m) => m.id));
   const fresh = fm.moves.filter((m) => !known.has(m.id));
@@ -2933,6 +2967,10 @@ function tickFighter(g: Game, f: Fighter, dt: number) {
   }
 
   const target = chooseTarget(g, f);
+  if (target && !f.def.boss && !g.preview && g.ending === 0) {
+    const pressure = f.hurtT > 0 || (target.act?.target === f.key && !target.act.fired);
+    f.battlePressure = Math.max(0, (f.battlePressure ?? 0) + dt * (pressure ? 1 : -0.12));
+  }
   const intro = g.preview || g.t < 1 || g.ending > 0;
   const locked = f.clashAir || f.kneelT > 0 || stunned || f.hurtT > 0 || intro;
   f.walkDir = 0;
@@ -2996,6 +3034,7 @@ function tickFighter(g: Game, f: Fighter, dt: number) {
     if (f.stance && !f.act) zenithDecide(g, f, target, dt);
 
     if (!react(g, f, target, dt)) {
+      pursueAirCombo(g, f, target);
       // choose a fighting distance: aggressive fighters like it close
       if (f.prefT <= 0 || (isOpen(g, target) && f.prefRange > 120)) {
         f.prefT = rand(1.2, 3);
@@ -3007,7 +3046,7 @@ function tickFighter(g: Game, f: Fighter, dt: number) {
       if (f.think <= 0) {
         f.think = rand(0.08, 0.26) * (1.25 - f.aggro * 0.45);
         const m = bestMove(g, f, target);
-        if (m && (steady(f) || Math.random() < 0.4 || (rg && f.def.id === "electro"))) startMove(g, f, m, target);
+        if (m && f.dashT <= 0 && (steady(f) || f.comboT > 0 || (!f.onGround && !target.onGround) || Math.random() < 0.4 || (rg && f.def.id === "electro"))) startMove(g, f, m, target);
       }
       if (!f.act && f.dashT <= 0) {
         const low = f.hp / f.maxHp < 0.3;
@@ -3459,10 +3498,10 @@ export function step(g: Game, dt: number) {
     }
   }
 
-  // pushed low: the fighter's form (one cutscene at a time)
+  // tactical fighter transformations or health-driven boss phases, one cutscene at a time
   if (!g.preview && g.ending === 0) {
     for (const f of g.fighters) {
-      const fm = f.alive ? nextForm(f) : null;
+      const fm = f.alive ? nextForm(f, g) : null;
       if (fm) { startForm(g, f, fm); return; }
     }
   }

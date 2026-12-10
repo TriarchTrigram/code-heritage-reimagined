@@ -1,5 +1,5 @@
-// Every original fighter has one form it breaks into once per fight when pushed low: four Rage Modes,
-// four Awakened, four Mastery and five Mystic. Pyro goes one step further, from Blue Flame into Perfected Flame.
+// Main fighters have four successive forms; Pyro keeps Blue Flame and Perfected Flame as his first two.
+// Non-boss fighters choose their moment tactically; boss phases retain their health thresholds.
 // A form recolours the fighter and its moves, changes its stats, adds a passive and adds 2 new moves.
 // Shared by the arena engine (the transformation and the fight) and the Fighters page (who has what).
 
@@ -21,7 +21,7 @@ export type Form = {
   a: string; b: string;
   /** A dark streak mixed in (Electro's black lightning). */
   dark?: string;
-  /** Fires once the fighter drops to this share of health. */
+  /** Health-pressure reference for fighters; a strict phase threshold for bosses. */
   at: number;
   dmg: number; kb: number; cd: number; speed: number; act: number;
   /** Passives: health back per second, chance to slip a hit, share of damage dealt drained back, share of damage taken. */
@@ -580,6 +580,59 @@ FORMS.rust = {
   ],
 };
 
-/** Every form a power has, in the order they come. */
+/** Element-specific evolutions of the original roster. Each adds a launcher and an aerial finisher. */
+const EVOLUTION_NAMES: Partial<Record<Power, string[]>> = {
+  pyro: ["WHITE INFERNO", "ETERNAL FLAME"],
+  cryo: ["FROST CROWN", "PERMAFROST", "ETERNAL WINTER"],
+  electro: ["THUNDER CROWN", "LIVING LIGHTNING", "INFINITE VOLTAGE"],
+  terra: ["TECTONIC ARMOR", "WORLDHEART", "EARTH TITAN"],
+  aero: ["TEMPEST WINGS", "SKY SOVEREIGN", "ENDLESS HURRICANE"],
+  hydro: ["DEEP CURRENT", "OCEAN CROWN", "BOUNDLESS SEA"],
+  umbra: ["ECLIPSE MANTLE", "NIGHT SOVEREIGN", "ENDLESS NIGHT"],
+  lux: ["SOLAR CROWN", "DAWN ASCENDANT", "ETERNAL DAYBREAK"],
+  gravi: ["SINGULARITY", "COSMIC WEIGHT", "INFINITE HORIZON"],
+  tele: ["DIMENSION WALKER", "ASTRAL SOVEREIGN", "EVERYWHERE AT ONCE"],
+  vita: ["LIFE'S CROWN", "EDEN AWAKENED", "ETERNAL BLOOM"],
+  toxi: ["PLAGUE CROWN", "VENOM AVATAR", "ENDLESS CONTAGION"],
+  chrono: ["TIMEKEEPER", "PARADOX CROWN", "TIMELESS"],
+  magneto: ["POLAR CROWN", "METAL AVATAR", "INFINITE FIELD"],
+  psy: ["MIND PALACE", "PSIONIC CROWN", "LIMITLESS MIND"],
+  shift: ["APEX CHIMERA", "PERFECT ADAPTATION", "BOUNDLESS SHAPE"],
+  nova: ["NEBULA CROWN", "GALACTIC HEART", "COSMIC INFINITY"],
+};
+
+const EVOLUTIONS: Partial<Record<Power, Form[]>> = {};
+for (const [id, titles] of Object.entries(EVOLUTION_NAMES)) {
+  const power = id as Power;
+  const base = power === "pyro" ? PERFECTED_FLAME : FORMS[power];
+  if (!base) continue;
+  EVOLUTIONS[power] = titles.map((title, i) => {
+    const tier = (power === "pyro" ? 3 : 2) + i;
+    const signature = base.moves.find((m) => m.status);
+    const stem = title.toLowerCase().replace(/[^a-z]+/g, "-");
+    return {
+      ...base, power, title, label: title, at: 0.6 - (tier - 2) * 0.15,
+      blurb: `${title}: ${base.blurb} A rising strike launches the fight skyward, followed by a diving finisher.`,
+      dmg: Math.max(base.dmg, 1.25) + (tier - 1) * 0.18,
+      kb: base.kb + (tier - 1) * 0.06,
+      cd: Math.max(0.38, base.cd - (tier - 1) * 0.08),
+      speed: base.speed + (tier - 1) * 0.1,
+      act: base.act + (tier - 1) * 0.1,
+      body: tier % 2 === 0 ? base.b : base.a,
+      glow: tier % 2 === 0 ? base.a : base.b,
+      moves: [
+        M({ id: `${power}-${stem}-rise`, name: `${title} Rise`, kind: "melee", anim: "uppercut", range: 95, cd: 1.6, dmg: 10 + tier * 2, kb: 150, lift: -660, ...(signature?.status ? { status: signature.status, statusDur: signature.statusDur ?? 1 } : {}) }),
+        M({ id: `${power}-${stem}-fall`, name: `${title} Descent`, kind: "melee", anim: "kick", range: 110, cd: 2.4, dmg: 14 + tier * 2, kb: 320, lift: -300, wind: 0.14 }),
+      ],
+    };
+  });
+}
+
+/** Stable form identities keep the engine and roster on the same progression. */
 for (const [a, b] of Object.entries(ADV_BASE)) FORMS[a as Power] = FORMS[b];
-export const formsOf = (p: Power): Form[] => (p === "pyro" ? [FORMS.pyro, PERFECTED_FLAME] : p === "chaos" ? [FORMS.chaos, HYPER_FORM] : [FORMS[p]]);
+const FORM_CHAINS = Object.fromEntries(Object.keys(FORMS).map((id) => {
+  const p = id as Power;
+  const original = p === "pyro" ? [FORMS.pyro, PERFECTED_FLAME] : p === "chaos" ? [FORMS.chaos, HYPER_FORM] : [FORMS[p]];
+  return [p, [...original, ...(EVOLUTIONS[p] ?? [])]];
+})) as Record<Power, Form[]>;
+export const formsOf = (p: Power): Form[] => FORM_CHAINS[p] ?? [];
