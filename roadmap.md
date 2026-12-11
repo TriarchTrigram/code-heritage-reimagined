@@ -10,3 +10,7 @@
 - [x] Increase main fighter health and replace tactical transformations with base plus four health-driven forms.
 - [x] Give all main forms distinct elemental designs and effects, including White Inferno's black fallen-angel wings.
 - [x] Update combat tests and verify the roster and live combat on desktop and mobile.
+# Adrenaline rush
+- [ ] Add equal-or-stronger opponent pressure and temporary combat boosts for fighters and bosses.
+- [ ] Show adrenaline activation and remaining rush during battles without changing form progression.
+- [ ] Test eligibility, timers, boosts, and verify a real duel.
