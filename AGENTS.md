@@ -39,4 +39,5 @@ use the editor.
 - progress_saves is service-role only (RLS on, no policies); only /api/progress-code touches it, storing a SHA-256 hash of the code.
 
 - Secret gods use `secret:${boss}` roster IDs matching their design key across selection and results. Why: avoid resolving a saved god to the default fighter.
-- Keep stable fighter form chains in forms.ts and tactical timing in the existing engine, with match-local pressure memory; boss phases remain health-driven. Why: roster and combat must share form identities without changing boss progression.
+- Keep stable form chains in forms.ts and health-threshold escalation in the existing engine; boss chains retain their original thresholds. Why: roster and combat must share identities without tactical triggers or changes to bosses.
+- Keep main-fighter canvas ornaments and palette profiles in a browser-safe form-design module consumed by forms.ts and the engine. Why: share distinct form designs without introducing SSR browser globals.

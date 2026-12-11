@@ -11,7 +11,8 @@ import { drawBossDesign, type BossAct } from "./boss-designs";
 import { nihilMotion } from "./nihil-animation";
 import { NIHIL_END_TIME, nihilEndKind, drawNihilEnd, nihilEndHover, nihilEndPose, nihilEndVictim, type NihilEnd } from "./nihil-finisher";
 import { drawNovaLook, drawQuestDesign, type QuestAct } from "./quest-designs";
-import { FORMS, formShout, formsOf, type Form, type FormKind } from "./forms";
+import { formShout, formsOf, type Form, type FormKind } from "./forms";
+import { drawFighterFormDesign } from "./fighter-form-designs";
 import { BOSS_PHASES, zenithThralls } from "./bosses";
 import { markMet, preFightFor, type PreFight, type PrePose } from "./pre-fight";
 import { ROSTER_LOOK, drawRosterLook, drawCharge, drawRosterImpact, arrivalOf, type Arrival } from "./roster-looks";
@@ -651,7 +652,7 @@ const FX: Record<Power, { shape: PShape; add: boolean; grav: number }> = advFill
 });
 
 // ---------- Forms ----------
-/** Fighters choose successive forms tactically. Bosses retain their phase thresholds.
+/** Fighters and bosses escalate through their own health-driven form chains.
  * A cutscene pauses the match, then they fight on recoloured, stronger and with new moves. */
 type Rage = Form;
 
@@ -667,7 +668,7 @@ const shrugsOff = (f: Fighter, st?: StatusEffect) => (st === "stun" || st === "f
 const isDarkForm = (k?: FormKind) => k === "nightmare" || k === "surge";
 /** The form a fighter breaks into now, if any. Forms only belong to the pure fighters, not to a hybrid or a boss carrying their power.
  * A Story boss has its own phases instead (BOSS_PHASES in bosses.ts), taken one at a time as its health runs down. */
-export function nextForm(f: Fighter, g?: Game): Form | null {
+export function nextForm(f: Fighter, _g?: Game): Form | null {
   if (f.def.parents || f.def.custom || f.def.minion || f.master != null) return null;
   const share = f.hp / f.maxHp;
   if (f.def.boss) {
@@ -688,15 +689,7 @@ export function nextForm(f: Fighter, g?: Game): Form | null {
   const i = f.form ? chain.indexOf(f.form) : -1;
   if (f.form && i < 0) return null;
   const nx = chain[i + 1];
-  if (!nx || !g || g.t < 6 || g.t - (f.formChangedAt ?? 0) < 8) return null;
-  const target = chooseTarget(g, f);
-  if (!target || !f.onGround || f.clashAir || f.kneelT > 0 || f.status.freeze > g.t || f.status.stun > g.t) return null;
-  // Read the fight: damage sustained, repeated pressure, an opponent powering up, or a long stalemate.
-  const ready = share <= nx.at || (f.battlePressure ?? 0) >= 3 || !!target.form || g.t >= 12 + (i + 1) * 12;
-  if (!ready || f.act || f.dashT > 0 || f.comboT > 0) return null;
-  const opening = Math.abs(target.x - f.x) > 220 * f.scale || isOpen(g, target);
-  const threatened = !!target.act && !target.act.fired && target.act.target === f.key;
-  return (!threatened && (opening || f.hurtT <= 0)) || share < 0.18 ? nx : null;
+  return nx && share <= nx.at ? nx : null;
 }
 /** The particle a form's power gathers in as, when it is not the element's own. */
 const FORM_SPARK: Partial<Record<FormKind, PShape>> = { perfected: "ember", awakened: "star", mystic: "glyph", super: "star", hyper: "star" };
@@ -762,8 +755,6 @@ export type Fighter = {
   jugg: boolean; hoverY: number;
   // Form (Rage, Awakened, Mastery, Mystic, Perfected Flame): on for the rest of the fight once it fires; rageT times Aero's gusts
   form: Form | null; rageT: number;
-  /** Match-local experience: sustained enemy pressure and the last transformation's combat time. */
-  battlePressure?: number; formChangedAt?: number;
   /** Zenith and Astra only: the mode they are fighting in and seconds until they weigh changing it. */
   stance?: GodStance; stanceT?: number;
   /** Astra only: seconds left of the shield the dark gives her as Eclipse Mode takes hold. */
@@ -2190,7 +2181,6 @@ function rageAura(g: Game, f: Fighter, rg: Rage, dt: number) {
 /** Pushed to the limit: the match pauses for the transformation, and the form's new moves join the fighter's own. */
 function startForm(g: Game, f: Fighter, fm: Form) {
   f.form = fm;
-  if (!f.def.boss) { f.formChangedAt = g.t; f.battlePressure = 0; }
   f.rageT = 0.6;
   const known = new Set(f.def.moves.map((m) => m.id));
   const fresh = fm.moves.filter((m) => !known.has(m.id));
@@ -2967,10 +2957,6 @@ function tickFighter(g: Game, f: Fighter, dt: number) {
   }
 
   const target = chooseTarget(g, f);
-  if (target && !f.def.boss && !g.preview && g.ending === 0) {
-    const pressure = f.hurtT > 0 || (target.act?.target === f.key && !target.act.fired);
-    f.battlePressure = Math.max(0, (f.battlePressure ?? 0) + dt * (pressure ? 1 : -0.12));
-  }
   const intro = g.preview || g.t < 1 || g.ending > 0;
   const locked = f.clashAir || f.kneelT > 0 || stunned || f.hurtT > 0 || intro;
   f.walkDir = 0;
@@ -3498,7 +3484,7 @@ export function step(g: Game, dt: number) {
     }
   }
 
-  // tactical fighter transformations or health-driven boss phases, one cutscene at a time
+  // Health-driven forms and boss phases, in order and one cutscene at a time
   if (!g.preview && g.ending === 0) {
     for (const f of g.fighters) {
       const fm = f.alive ? nextForm(f, g) : null;
@@ -4900,6 +4886,7 @@ function drawFighterBody(ctx: CanvasRenderingContext2D, g: Game, f: Fighter, o: 
 
   if (f.jugg) drawWings(ctx, g, f, shoulder, face);
   if (rg) drawRageAura(ctx, g, f, rg, hip, head);
+  if (rg?.look && !f.def.boss && !o.solid) drawFighterFormDesign(ctx, rg.look, shoulder.x, shoulder.y, s, g.t + (g.cut?.t ?? 0), rg.a, rg.b);
   const bt = g.t + (g.intro?.t ?? 0) + f.key;
   const bossPhase = rg?.kind === "phase" ? rg.step ?? 1 : 1;
   const bossPts = { hip, neck, shoulder, head, kF, fF, kB, fB, eF, hF, eB, hB };

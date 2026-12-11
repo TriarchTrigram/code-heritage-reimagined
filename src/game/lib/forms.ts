@@ -1,9 +1,10 @@
 // Main fighters have four successive forms; Pyro keeps Blue Flame and Perfected Flame as his first two.
-// Non-boss fighters choose their moment tactically; boss phases retain their health thresholds.
+// Main fighters escalate at 80%, 60%, 40% and 20% health; boss phases keep their own thresholds.
 // A form recolours the fighter and its moves, changes its stats, adds a passive and adds 2 new moves.
 // Shared by the arena engine (the transformation and the fight) and the Fighters page (who has what).
 
 import type { Move, Power } from "./fighters";
+import { formAppearance, MAIN_FORM_PROFILES, type FormDesign } from "./fighter-form-designs";
 import { ADV_BASE } from "./fighters";
 
 export type FormKind = "rage" | "perfected" | "awakened" | "mastery" | "mystic" | "nightmare" | "surge" | "super" | "hyper" | "phase";
@@ -21,13 +22,15 @@ export type Form = {
   a: string; b: string;
   /** A dark streak mixed in (Electro's black lightning). */
   dark?: string;
-  /** Health-pressure reference for fighters; a strict phase threshold for bosses. */
+  /** Health share that triggers the next form or boss phase. */
   at: number;
   dmg: number; kb: number; cd: number; speed: number; act: number;
   /** Passives: health back per second, chance to slip a hit, share of damage dealt drained back, share of damage taken. */
   regen?: number; dodge?: number; drain?: number; guard?: number;
   /** The new moves it fights with on top of its own. */
   moves: Move[];
+  /** Elemental silhouette and ornaments unique to this main fighter and form tier. */
+  look?: FormDesign;
   /** The form fights with `moves` alone instead of adding them to its own (Primary swaps one arsenal for the next). */
   replace?: boolean;
   /** A Story boss's phase number (2, 3 or 4); see BOSS_PHASES in bosses.ts. */
@@ -612,17 +615,18 @@ for (const [id, titles] of Object.entries(EVOLUTION_NAMES)) {
     const stem = title.toLowerCase().replace(/[^a-z]+/g, "-");
     return {
       ...base, power, title, label: title, at: 0.6 - (tier - 2) * 0.15,
-      blurb: `${title}: ${base.blurb} A rising strike launches the fight skyward, followed by a diving finisher.`,
+      blurb: "A rising strike launches the fight skyward, followed by a diving finisher and an elemental dominion attack.",
       dmg: Math.max(base.dmg, 1.25) + (tier - 1) * 0.18,
       kb: base.kb + (tier - 1) * 0.06,
       cd: Math.max(0.38, base.cd - (tier - 1) * 0.08),
       speed: base.speed + (tier - 1) * 0.1,
       act: base.act + (tier - 1) * 0.1,
-      body: tier % 2 === 0 ? base.b : base.a,
-      glow: tier % 2 === 0 ? base.a : base.b,
+      body: base.body,
+      glow: base.glow,
       moves: [
         M({ id: `${power}-${stem}-rise`, name: `${title} Rise`, kind: "melee", anim: "uppercut", range: 95, cd: 1.6, dmg: 10 + tier * 2, kb: 150, lift: -660, ...(signature?.status ? { status: signature.status, statusDur: signature.statusDur ?? 1 } : {}) }),
         M({ id: `${power}-${stem}-fall`, name: `${title} Descent`, kind: "melee", anim: "kick", range: 110, cd: 2.4, dmg: 14 + tier * 2, kb: 320, lift: -300, wind: 0.14 }),
+        M({ id: `${power}-${stem}-signature`, name: `${title} Dominion`, kind: MAIN_FORM_PROFILES[power]?.effect ?? "burst", anim: tier === 2 ? "cast" : tier === 3 ? "lunge" : "raise", range: 520, cd: 6 - tier * .4, dmg: 16 + tier * 3, radius: 90 + tier * 25, dur: 2 + tier * .4, dist: 280 + tier * 35, count: 2 + tier, act: .35, kb: 250 + tier * 40, lift: -200, ...(signature?.status ? { status: signature.status, statusDur: 1 + tier * .3 } : {}) }),
       ],
     };
   });
@@ -635,4 +639,20 @@ const FORM_CHAINS = Object.fromEntries(Object.keys(FORMS).map((id) => {
   const original = p === "pyro" ? [FORMS.pyro, PERFECTED_FLAME] : p === "chaos" ? [FORMS.chaos, HYPER_FORM] : [FORMS[p]];
   return [p, [...original, ...(EVOLUTIONS[p] ?? [])]];
 })) as Record<Power, Form[]>;
+// Decorate only the original main roster; quest, advanced and boss definitions retain their identities.
+for (const id of Object.keys(MAIN_FORM_PROFILES)) {
+  const power = id as Power;
+  for (const [i, form] of (FORM_CHAINS[power] ?? []).entries()) {
+    const appearance = formAppearance(power, i + 1);
+    if (!appearance) continue;
+    const { description, ...paint } = appearance;
+    if (i === 0) Object.assign(paint, { body: form.body, a: form.a, b: form.b, glow: form.glow });
+    Object.assign(form, paint, { at: [0.8, 0.6, 0.4, 0.2][i] });
+    form.blurb = `${description} ${form.blurb}`;
+    // Later forms specialize in recovery, evasion and protection, not just a palette swap.
+    if (i === 1) form.regen = Math.max(form.regen ?? 0, 1.2);
+    if (i === 2) form.dodge = Math.max(form.dodge ?? 0, .12);
+    if (i === 3) form.guard = Math.min(form.guard ?? 1, .8);
+  }
+}
 export const formsOf = (p: Power): Form[] => FORM_CHAINS[p] ?? [];

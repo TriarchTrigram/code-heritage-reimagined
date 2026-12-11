@@ -172,7 +172,7 @@ function FormBlock({ form }: { form: Form }) {
         <span className="text-sm font-extrabold tracking-wide text-foreground">{form.title}</span>
       </div>
       <p className="mt-2 text-sm text-foreground-secondary">{form.blurb}</p>
-      {form.kind === "phase" && <Text id="roster.card.formAt" vars={{ at: Math.round(form.at * 100) }} as="p" className="mt-1 text-xs text-muted-foreground tabular-nums" />}
+      {<Text id="roster.card.formAt" vars={{ at: Math.round(form.at * 100) }} as="p" className="mt-1 text-xs text-muted-foreground tabular-nums" />}
       <ul className="mt-2 flex flex-col gap-1">
         {form.moves.map((m) => (
           <li key={m.id} className="flex items-baseline justify-between gap-3 text-sm">

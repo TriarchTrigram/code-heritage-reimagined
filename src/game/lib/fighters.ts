@@ -190,7 +190,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "pyro", name: "Pyro", power: "Pyrokinesis", role: "attacker",
     ability: "Burns everything it touches. Fire keeps hurting after the hit.",
-    color: "hsl(14 92% 54%)", glow: "hsl(42 100% 60%)", hp: 100, speed: 92,
+    color: "hsl(14 92% 54%)", glow: "hsl(42 100% 60%)", hp: 300, speed: 92,
     moves: [
       M({ id: "ember-jab", name: "Ember Jab", kind: "melee", anim: "jab", range: 70, cd: 0.9, dmg: 7, kb: 140, status: "burn", statusDur: 1.5 }),
       M({ id: "fireball", name: "Fireball", kind: "projectile", anim: "cast", range: 560, minRange: 90, cd: 1.8, dmg: 10, speed: 540, size: 12, status: "burn", statusDur: 2 }),
@@ -201,7 +201,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "cryo", name: "Cryo", power: "Cryokinesis", role: "control",
     ability: "Ice that slows enemies down and can freeze them solid.",
-    color: "hsl(198 88% 62%)", glow: "hsl(190 100% 88%)", hp: 100, speed: 88,
+    color: "hsl(198 88% 62%)", glow: "hsl(190 100% 88%)", hp: 300, speed: 88,
     moves: [
       M({ id: "frost-palm", name: "Frost Palm", kind: "melee", anim: "thrust", range: 68, cd: 0.9, dmg: 7, kb: 160, status: "slow", statusDur: 1.5 }),
       M({ id: "ice-shard-volley", name: "Ice Shard Volley", kind: "projectile", anim: "cast", range: 520, minRange: 80, cd: 2, dmg: 5, speed: 640, size: 8, count: 3, spread: 0.12, shape: "shard", status: "slow", statusDur: 1.5 }),
@@ -212,7 +212,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "electro", name: "Electro", power: "Electrokinesis", role: "attacker",
     ability: "Fast lightning hits that stun for a split second.",
-    color: "hsl(50 96% 54%)", glow: "hsl(58 100% 86%)", hp: 95, speed: 100,
+    color: "hsl(50 96% 54%)", glow: "hsl(58 100% 86%)", hp: 285, speed: 100,
     moves: [
       M({ id: "shock-knuckle", name: "Shock Knuckle", kind: "melee", anim: "jab", range: 70, cd: 0.8, dmg: 8, kb: 120, status: "stun", statusDur: 0.25, wind: 0.12 }),
       M({ id: "thunder-bolt", name: "Thunder Bolt", kind: "beam", anim: "cast", range: 400, minRange: 60, cd: 2.4, dmg: 12, act: 0.3, status: "stun", statusDur: 0.35 }),
@@ -223,7 +223,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "terra", name: "Terra", power: "Geokinesis", role: "tank",
     ability: "Slow but very tough. Rocks, spikes and ground-shaking stomps.",
-    color: "hsl(28 52% 42%)", glow: "hsl(36 70% 70%)", hp: 150, speed: 70,
+    color: "hsl(28 52% 42%)", glow: "hsl(36 70% 70%)", hp: 450, speed: 70,
     moves: [
       M({ id: "boulder-fist", name: "Boulder Fist", kind: "melee", anim: "jab", range: 76, cd: 1.4, dmg: 12, kb: 320, wind: 0.24 }),
       M({ id: "rock-toss", name: "Rockslide", kind: "rain", anim: "slam", range: 480, cd: 3.2, dmg: 7, count: 3, radius: 90, size: 15, shape: "rock", kb: 180, wind: 0.3 }),
@@ -234,7 +234,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "aero", name: "Aero", power: "Aerokinesis", role: "control",
     ability: "The fastest fighter. Blows enemies away and launches them high.",
-    color: "hsl(168 58% 58%)", glow: "hsl(170 80% 90%)", hp: 90, speed: 140,
+    color: "hsl(168 58% 58%)", glow: "hsl(170 80% 90%)", hp: 270, speed: 140,
     moves: [
       M({ id: "gale-kick", name: "Gale Kick", kind: "melee", anim: "kick", range: 82, cd: 1, dmg: 8, kb: 380 }),
       M({ id: "wind-blade", name: "Wind Blade", kind: "projectile", anim: "thrust", range: 560, minRange: 80, cd: 1.6, dmg: 8, speed: 720, size: 13, shape: "blade", pierce: true }),
@@ -245,7 +245,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "hydro", name: "Hydro", power: "Hydrokinesis", role: "attacker",
     ability: "Waves and water jets that push enemies across the arena.",
-    color: "hsl(214 86% 52%)", glow: "hsl(196 100% 80%)", hp: 105, speed: 90,
+    color: "hsl(214 86% 52%)", glow: "hsl(196 100% 80%)", hp: 315, speed: 90,
     moves: [
       M({ id: "splash-jab", name: "Splash Jab", kind: "melee", anim: "jab", range: 70, cd: 0.9, dmg: 7, kb: 220 }),
       M({ id: "water-whip", name: "Water Whip", kind: "melee", anim: "lunge", range: 150, minRange: 50, cd: 1.6, dmg: 10, kb: 260, wind: 0.22 }),
@@ -256,7 +256,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "umbra", name: "Umbra", power: "Shadow manipulation", role: "trickster",
     ability: "Slips through shadows to strike from behind, often for critical hits.",
-    color: "hsl(274 58% 40%)", glow: "hsl(280 70% 72%)", hp: 90, speed: 108,
+    color: "hsl(274 58% 40%)", glow: "hsl(280 70% 72%)", hp: 270, speed: 108,
     moves: [
       M({ id: "shade-slash", name: "Shade Slash", kind: "melee", anim: "lunge", range: 84, cd: 0.9, dmg: 9, kb: 160, crit: 0.2 }),
       M({ id: "shadow-step", name: "Shadow Step", kind: "blink", anim: "jab", range: 640, minRange: 90, cd: 3.5, dmg: 13, kb: 260, crit: 0.4, wind: 0.2 }),
@@ -267,7 +267,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "lux", name: "Lux", power: "Light manipulation", role: "control",
     ability: "Blinding light. A blinded fighter misses half its attacks.",
-    color: "hsl(46 100% 66%)", glow: "hsl(52 100% 92%)", hp: 95, speed: 96,
+    color: "hsl(46 100% 66%)", glow: "hsl(52 100% 92%)", hp: 285, speed: 96,
     moves: [
       M({ id: "flash-jab", name: "Flash Jab", kind: "melee", anim: "jab", range: 70, cd: 0.9, dmg: 7, kb: 140, status: "blind", statusDur: 1 }),
       M({ id: "prism-beam", name: "Prism Beam", kind: "beam", anim: "cast", range: 560, minRange: 80, cd: 3, dmg: 14, act: 0.5, wind: 0.28 }),
@@ -278,7 +278,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "gravi", name: "Gravi", power: "Gravity control", role: "control",
     ability: "Bends gravity to drag enemies in and drop rocks on them.",
-    color: "hsl(240 56% 50%)", glow: "hsl(250 90% 80%)", hp: 110, speed: 82,
+    color: "hsl(240 56% 50%)", glow: "hsl(250 90% 80%)", hp: 330, speed: 82,
     moves: [
       M({ id: "heavy-palm", name: "Heavy Palm", kind: "melee", anim: "thrust", range: 70, cd: 1.1, dmg: 9, kb: 300 }),
       M({ id: "singularity", name: "Singularity", kind: "zone", anim: "cast", range: 420, minRange: 60, cd: 6, dmg: 6, radius: 95, dur: 2.5, pullIn: 380, status: "slow", statusDur: 0.5, wind: 0.3 }),
@@ -289,7 +289,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "tele", name: "Tele", power: "Teleportation", role: "trickster",
     ability: "Blinks around the arena and dodges one in four hits.",
-    color: "hsl(312 78% 58%)", glow: "hsl(300 100% 86%)", hp: 85, speed: 100,
+    color: "hsl(312 78% 58%)", glow: "hsl(300 100% 86%)", hp: 255, speed: 100,
     moves: [
       M({ id: "warp-kick", name: "Warp Kick", kind: "blink", anim: "kick", range: 600, minRange: 80, cd: 2.5, dmg: 11, kb: 300 }),
       M({ id: "phase-shot", name: "Phase Shot", kind: "projectile", anim: "thrust", range: 580, minRange: 80, cd: 1.3, dmg: 8, speed: 660, size: 9, shape: "disc" }),
@@ -300,7 +300,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "vita", name: "Vita", power: "Healing", role: "support",
     ability: "Heals over time and patches itself up mid-fight.",
-    color: "hsl(140 58% 44%)", glow: "hsl(110 80% 78%)", hp: 110, speed: 86,
+    color: "hsl(140 58% 44%)", glow: "hsl(110 80% 78%)", hp: 330, speed: 86,
     moves: [
       M({ id: "life-tap", name: "Life Tap", kind: "melee", anim: "jab", range: 70, cd: 1, dmg: 7, kb: 140, heal: 4 }),
       M({ id: "mend", name: "Mend", kind: "heal", anim: "raise", range: 2000, cd: 7, dmg: 0, heal: 22, below: 0.7, wind: 0.3, act: 0.3 }),
@@ -311,7 +311,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "toxi", name: "Toxi", power: "Poison", role: "attacker",
     ability: "Poison that keeps eating away at health.",
-    color: "hsl(86 78% 46%)", glow: "hsl(80 100% 72%)", hp: 100, speed: 88,
+    color: "hsl(86 78% 46%)", glow: "hsl(80 100% 72%)", hp: 300, speed: 88,
     moves: [
       M({ id: "venom-jab", name: "Venom Jab", kind: "melee", anim: "jab", range: 70, cd: 0.9, dmg: 6, kb: 120, status: "poison", statusDur: 3 }),
       M({ id: "acid-spit", name: "Acid Spit", kind: "projectile", anim: "thrust", range: 500, minRange: 80, cd: 1.8, dmg: 6, speed: 500, size: 10, arc: true, status: "poison", statusDur: 3 }),
@@ -322,7 +322,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "chrono", name: "Chrono", power: "Time manipulation", role: "control",
     ability: "Slows enemies down and rewinds its own wounds.",
-    color: "hsl(38 94% 52%)", glow: "hsl(45 100% 80%)", hp: 100, speed: 92,
+    color: "hsl(38 94% 52%)", glow: "hsl(45 100% 80%)", hp: 300, speed: 92,
     moves: [
       M({ id: "tick-strike", name: "Tick Strike", kind: "melee", anim: "jab", range: 70, cd: 0.8, dmg: 7, kb: 140, wind: 0.12 }),
       M({ id: "time-bolt", name: "Time Bolt", kind: "projectile", anim: "cast", range: 540, minRange: 80, cd: 1.8, dmg: 9, speed: 540, size: 11, shape: "disc", status: "slow", statusDur: 2 }),
@@ -333,7 +333,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "magneto", name: "Magneto", power: "Magnetism", role: "tank",
     ability: "Pulls enemies close and fires metal at them. Bends projectiles away.",
-    color: "hsl(0 70% 50%)", glow: "hsl(210 20% 86%)", hp: 115, speed: 80,
+    color: "hsl(0 70% 50%)", glow: "hsl(210 20% 86%)", hp: 345, speed: 80,
     moves: [
       M({ id: "iron-fist", name: "Iron Fist", kind: "melee", anim: "jab", range: 72, cd: 1.1, dmg: 10, kb: 260, wind: 0.2 }),
       M({ id: "shard-storm", name: "Shard Storm", kind: "projectile", anim: "cast", range: 520, minRange: 70, cd: 2.2, dmg: 4, speed: 640, size: 8, count: 4, spread: 0.2, shape: "shard" }),
@@ -344,7 +344,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "psy", name: "Psy", power: "Telekinesis", role: "control",
     ability: "Lifts enemies with the mind and slams them down.",
-    color: "hsl(330 84% 66%)", glow: "hsl(320 100% 88%)", hp: 95, speed: 92,
+    color: "hsl(330 84% 66%)", glow: "hsl(320 100% 88%)", hp: 285, speed: 92,
     moves: [
       M({ id: "mind-jab", name: "Mind Jab", kind: "melee", anim: "thrust", range: 92, cd: 1, dmg: 8, kb: 220 }),
       M({ id: "psychic-lift", name: "Psychic Lift", kind: "eruption", anim: "raise", range: 440, minRange: 50, cd: 3.5, dmg: 12, radius: 40, lift: -680, status: "stun", statusDur: 0.6, wind: 0.3 }),
@@ -355,7 +355,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "shift", name: "Shift", power: "Shapeshifting", role: "trickster",
     ability: "Turns its arm into a blade and copies the last power that hit it.",
-    color: "hsl(186 84% 46%)", glow: "hsl(180 100% 82%)", hp: 100, speed: 96,
+    color: "hsl(186 84% 46%)", glow: "hsl(180 100% 82%)", hp: 300, speed: 96,
     moves: [
       M({ id: "morph-strike", name: "Morph Strike", kind: "melee", anim: "lunge", range: 80, cd: 1, dmg: 9, kb: 180 }),
       M({ id: "mimic", name: "Mimic", kind: "mimic", anim: "cast", range: 400, cd: 3, dmg: 0 }),
@@ -366,7 +366,7 @@ export const FIGHTERS: FighterDef[] = [
   {
     id: "nova", name: "Nova", power: "Cosmic Manipulation", role: "control",
     ability: "Shapes the cosmos: stardust fists, comets, nebula clouds and orbits that drag enemies in. She was the Riftmaker's best friend before the Axiom corrupted him. Pyro was his friend too, and after it happened he came by every day to make sure she was okay.",
-    color: "hsl(326 72% 64%)", glow: "hsl(286 100% 86%)", hp: 100, speed: 92,
+    color: "hsl(326 72% 64%)", glow: "hsl(286 100% 86%)", hp: 300, speed: 92,
     moves: [
       M({ id: "stardust-strike", name: "Stardust Strike", kind: "melee", anim: "thrust", range: 74, cd: 0.9, dmg: 8, kb: 190 }),
       M({ id: "comet-shot", name: "Comet Shot", kind: "projectile", anim: "cast", range: 580, minRange: 80, cd: 1.9, dmg: 9, speed: 600, size: 12, shape: "orb", kb: 160 }),
