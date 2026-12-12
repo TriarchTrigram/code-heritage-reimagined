@@ -21,6 +21,7 @@ export const SAVE_KEYS = [
   "npc-arena-lucky",
   "npc-arena-primary",
   "npc-arena-hollow-sovereign",
+  "npc-arena-god-modes",
   "npc-arena-meetings",
 ] as const;
 

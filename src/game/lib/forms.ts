@@ -637,7 +637,7 @@ for (const [a, b] of Object.entries(ADV_BASE)) FORMS[a as Power] = FORMS[b];
 const FORM_CHAINS = Object.fromEntries(Object.keys(FORMS).map((id) => {
   const p = id as Power;
   const original = p === "pyro" ? [FORMS.pyro, PERFECTED_FLAME] : p === "chaos" ? [FORMS.chaos, HYPER_FORM] : [FORMS[p]];
-  return [p, [...original, ...(EVOLUTIONS[p] ?? [])]];
+  return [p, original];
 })) as Record<Power, Form[]>;
 // Decorate only the original main roster; quest, advanced and boss definitions retain their identities.
 for (const id of Object.keys(MAIN_FORM_PROFILES)) {

@@ -1,3 +1,4 @@
+import { FP_GODS, FP_GOD_NAMES, setGodMode, useGodModes } from "~/game/lib/god-power";
 import { useEffect, useState } from "react";
 import { HiddenWeapon } from "~/game/components/hidden-weapon";
 import { PENTARCH } from "~/game/lib/pentarch";
@@ -277,6 +278,8 @@ function Roster() {
       />
 
       <FormsOverview />
+
+      <GodPowerSettings />
 
       <div className="mt-12 flex flex-wrap items-center gap-2 py-1.5">
         <Text id="roster.filter.label" className="mr-2 text-sm text-muted-foreground" />
@@ -629,3 +632,29 @@ export const Route = createFileRoute("/roster")({
   }),
   component: Roster,
 });
+
+function GodPowerSettings() {
+  const modes = useGodModes();
+  return (
+    <section className="mt-10 rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="god-power-title">
+      <h2 id="god-power-title" className="text-xl font-bold">God Power</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Choose how each god fights in every mode: Normal (phases 1-4) or Full Power (phases 5-8).
+      </p>
+      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+        {FP_GODS.map((god) => {
+          const fp = modes[god] === "fp";
+          return (
+            <li key={god} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border p-2">
+              <span className="min-w-0 truncate font-medium">{FP_GOD_NAMES[god]}</span>
+              <div className="flex shrink-0 gap-1" role="group" aria-label={`${FP_GOD_NAMES[god]} power`}>
+                <Button size="sm" variant={fp ? "outline" : "default"} aria-pressed={!fp} onClick={() => setGodMode(god, "normal")}>Normal</Button>
+                <Button size="sm" variant={fp ? "default" : "outline"} aria-pressed={fp} onClick={() => setGodMode(god, "fp")}>Full Power</Button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

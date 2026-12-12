@@ -1,6 +1,6 @@
 import { advFill } from "./fighters";
 // Side-view stickman fight engine for the arena canvas. Runs entirely in the browser.
-import { DEF_BY_ID, customElements, isFourthGen, isNewGen, isQuester, juggernautOf, rosterIdOf, type Anim, type BossDesign, type FighterDef, type Move, type Power, type StatusEffect } from "./fighters";
+import { DEF_BY_ID, customElements, isAdvanced, isFourthGen, isNewGen, isQuester, juggernautOf, rosterIdOf, type Anim, type BossDesign, type FighterDef, type Move, type Power, type StatusEffect } from "./fighters";
 import type { Sfx } from "./arena-sound";
 import { COMBO_WINDOW, COUNTER_BONUS, COUNTER_WINDOW, GUARD_BREAK_DMG, GUARD_BREAK_STUN, GUARD_DAMAGE, PARRY_WINDOW, comboBonus, guardOutcome } from "./combat-rules";
 import { drawMarks, drawFocus, drawBars, drawNameCards, drawCutIn, MARK_LIFE, CUTIN_LEN, type Mark, type CutIn, type Focus, type NameCard } from "./arena-cinema";
@@ -44,6 +44,7 @@ import {
   drawCosmicHud,
   type CosmicDuelState,
 } from "./cosmic-duel";
+import { fpChain, godModeOf, isFpGod } from "./god-power";
 
 export const W = 960;
 export const H = 600;
@@ -680,7 +681,7 @@ export function nextForm(f: Fighter, _g?: Game): Form | null {
         return next && share <= next.at ? next : null;
       }
     }
-    const phases = BOSS_PHASES[f.def.boss];
+    const phases = f.fp && isFpGod(f.def.boss) ? fpChain(f.def.boss) : BOSS_PHASES[f.def.boss];
     if (!phases) return null;
     const next = phases[f.form ? phases.indexOf(f.form) + 1 : 0];
     return next && share <= next.at ? next : null;
@@ -690,6 +691,13 @@ export function nextForm(f: Fighter, _g?: Game): Form | null {
   if (f.form && i < 0) return null;
   const nx = chain[i + 1];
   return nx && share <= nx.at ? nx : null;
+}
+/** The stronger generations, quest fighters and bosses hit harder and last a little longer; the main fighters keep their own numbers. */
+export function mightOf(def: FighterDef): { hp: number; dmg: number } {
+  if (def.custom || def.minion || def.parents) return { hp: 1, dmg: 1 };
+  if (def.boss) return { hp: 1.12, dmg: 1.18 };
+  if (isNewGen(def.id) || isAdvanced(def.id) || isFourthGen(def.id) || isQuester(def.id)) return { hp: 1.12, dmg: 1.18 };
+  return { hp: 1, dmg: 1 };
 }
 /** The particle a form's power gathers in as, when it is not the element's own. */
 const FORM_SPARK: Partial<Record<FormKind, PShape>> = { perfected: "ember", awakened: "star", mystic: "glyph", super: "star", hyper: "star" };
@@ -755,6 +763,10 @@ export type Fighter = {
   jugg: boolean; hoverY: number;
   // Form (Rage, Awakened, Mastery, Mystic, Perfected Flame): on for the rest of the fight once it fires; rageT times Aero's gusts
   form: Form | null; rageT: number;
+  /** Full Power: a god fighting with its phase 5-8 chain. */
+  fp?: boolean;
+  /** Damage multiplier for the stronger generations, quest fighters and bosses. */
+  might?: number;
   /** Zenith and Astra only: the mode they are fighting in and seconds until they weigh changing it. */
   stance?: GodStance; stanceT?: number;
   /** Astra only: seconds left of the shield the dark gives her as Eclipse Mode takes hold. */
@@ -932,7 +944,8 @@ export function newGame(ids: (Power | FighterDef)[], preview = false, teams?: nu
       facing: x < W / 2 ? 1 : -1,
       onGround: !isJugg,
       scale: sc,
-      hp: def.hp, maxHp: def.hp, hpTrail: def.hp,
+      hp: Math.round(def.hp * mightOf(def).hp), maxHp: Math.round(def.hp * mightOf(def).hp), hpTrail: Math.round(def.hp * mightOf(def).hp),
+      might: mightOf(def).dmg,
       alive: true, kills: 0, koT: 0,
       cds: Object.fromEntries(def.moves.map((m) => [m.id, rand(0.2, m.cd * 0.6)])),
       moveUses: {},
@@ -966,6 +979,9 @@ export function newGame(ids: (Power | FighterDef)[], preview = false, teams?: nu
     !teamMode &&
     fighters.some((f) => f.def.boss === "carnael") &&
     fighters.some((f) => f.def.boss === "zenith");
+  // Full Power: the setting picks it per god, and two of these gods meeting in a duel always go all out
+  const godDuel = !preview && n === 2 && !teamMode && fighters.every((f) => isFpGod(f.def.boss));
+  for (const f of fighters) if (isFpGod(f.def.boss) && !f.def.minion && (godDuel || godModeOf(f.def.boss) === "fp")) f.fp = true;
   gravK = 1;
   return {
     t: 0, fighters, projectiles: [], beams: [], eruptions: [], zones: [], particles: [], pops: [], waves: [], fx: [], feed: [], sfx: [],
@@ -1424,7 +1440,7 @@ function landHit(g: Game, a: Fighter, o: Fighter, move: Move, power: Power, dir:
   const blocked = guard === "block";
   const chainBefore = a.chainT > 0 ? a.chain : 0;
   const countering = a.counterT > 0;
-  let dmg = move.dmg * mult * (a.jugg ? JUGG_DMG : 1) * (rg?.dmg ?? 1) * (og?.guard ?? 1) * (warded(g, o) ? (o.stance === "eclipse" ? ECLIPSE.ward : SUMMONER.ward) : 1) * comboBonus(chainBefore) * (countering ? COUNTER_BONUS : 1);
+  let dmg = move.dmg * mult * (a.might ?? 1) * (a.jugg ? JUGG_DMG : 1) * (rg?.dmg ?? 1) * (og?.guard ?? 1) * (warded(g, o) ? (o.stance === "eclipse" ? ECLIPSE.ward : SUMMONER.ward) : 1) * comboBonus(chainBefore) * (countering ? COUNTER_BONUS : 1);
   const crit = move.crit != null && Math.random() < move.crit;
   if (crit) dmg *= 1.8;
   if (blocked) dmg *= GUARD_DAMAGE;
