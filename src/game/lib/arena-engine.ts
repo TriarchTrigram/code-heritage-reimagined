@@ -1,6 +1,6 @@
 import { advFill } from "./fighters";
 // Side-view stickman fight engine for the arena canvas. Runs entirely in the browser.
-import { DEF_BY_ID, customElements, isAdvanced, isFourthGen, isNewGen, isQuester, juggernautOf, rosterIdOf, type Anim, type BossDesign, type FighterDef, type Move, type Power, type StatusEffect } from "./fighters";
+import { DEF_BY_ID, customElements, fightingStyleOf, isAdvanced, isFourthGen, isNewGen, isQuester, juggernautOf, rosterIdOf, type Anim, type BossDesign, type FighterDef, type FightingStyle, type Move, type Power, type StatusEffect } from "./fighters";
 import type { Sfx } from "./arena-sound";
 import { COMBO_WINDOW, COUNTER_BONUS, COUNTER_WINDOW, GUARD_BREAK_DMG, GUARD_BREAK_STUN, GUARD_DAMAGE, PARRY_WINDOW, comboBonus, guardOutcome } from "./combat-rules";
 import { drawMarks, drawFocus, drawBars, drawNameCards, drawCutIn, MARK_LIFE, CUTIN_LEN, type Mark, type CutIn, type Focus, type NameCard } from "./arena-cinema";
@@ -421,6 +421,37 @@ const CUSTOM_IDLE_HZ: Record<FighterDef["role"], number> = { attacker: 6, contro
 const CUSTOM_SCALE = { small: 0.92, regular: 1, tall: 1.1 } as const;
 /** A Story minion's size: the grunts and casters a little smaller than a fighter, the brutes and lieutenants bigger. */
 const MINION_SCALE = { grunt: 0.88, caster: 0.94, brute: 1.14, elite: 1.08 } as const;
+/** Broad combat styles give every fighter generation a readable stance and breathing rhythm without changing its move set. */
+const STYLE_STANCE: Record<FightingStyle, Pose> = {
+  striker: { t: 0.24, aF1: 1.15, aF2: 2.45, aB1: 0.75, aB2: 2.25, lF1: 0.58, lF2: -0.04, lB1: -0.5, lB2: -0.38 },
+  caster: { t: 0.04, aF1: 1.55, aF2: 1.7, aB1: 0.55, aB2: 2.2, lF1: 0.38, lF2: 0.02, lB1: -0.32, lB2: -0.12 },
+  grappler: { t: 0.16, aF1: 0.7, aF2: 1.25, aB1: -0.65, aB2: -1.1, lF1: 0.68, lF2: 0.08, lB1: -0.62, lB2: -0.2 },
+  acrobat: { t: 0.12, aF1: 1.6, aF2: 1.95, aB1: -1.25, aB2: -0.75, lF1: 0.46, lF2: -0.02, lB1: -0.28, lB2: -0.42 },
+  shadow: { t: 0.34, aF1: 0.95, aF2: 0.55, aB1: -1.25, aB2: -0.7, lF1: 0.72, lF2: -0.2, lB1: -0.58, lB2: -0.52 },
+  controller: { t: 0.06, aF1: 1.35, aF2: 1.75, aB1: 0.95, aB2: 1.55, lF1: 0.42, lF2: 0.02, lB1: -0.38, lB2: -0.14 },
+  support: { t: 0.03, aF1: 1.28, aF2: 1.72, aB1: 1.0, aB2: 1.48, lF1: 0.34, lF2: 0.0, lB1: -0.3, lB2: -0.1 },
+  psionic: { t: 0.0, aF1: 1.5, aF2: 1.55, aB1: 1.95, aB2: 3.5, lF1: 0.28, lF2: -0.08, lB1: -0.24, lB2: -0.28 },
+  alchemist: { t: 0.24, aF1: 1.1, aF2: 1.45, aB1: 0.5, aB2: 1.1, lF1: 0.52, lF2: -0.12, lB1: -0.48, lB2: -0.32 },
+  fencer: { t: 0.14, aF1: 1.25, aF2: 1.35, aB1: 0.95, aB2: 2.45, lF1: 0.58, lF2: -0.02, lB1: -0.52, lB2: -0.28 },
+  speedster: { t: 0.38, aF1: 1.1, aF2: 2.2, aB1: -1.35, aB2: -1.05, lF1: 0.82, lF2: -0.18, lB1: -0.68, lB2: -0.5 },
+  monarch: { t: -0.03, aF1: 1.45, aF2: 1.8, aB1: 0.2, aB2: 0.65, lF1: 0.32, lF2: 0.02, lB1: -0.28, lB2: -0.08 },
+  hybrid: { t: 0.14, aF1: 1.35, aF2: 1.85, aB1: -0.95, aB2: -0.45, lF1: 0.52, lF2: -0.02, lB1: -0.46, lB2: -0.28 },
+};
+const STYLE_IDLE: Record<FightingStyle, Idle> = {
+  striker: { hz: 5.8, t: 0.028, aF: 0.1, aB: 0.1, l: 0.045 },
+  caster: { hz: 1.8, t: 0.018, aF: 0.08, aB: 0.1, l: 0.018, alt: true },
+  grappler: { hz: 1.7, t: 0.035, aF: 0.06, aB: 0.06, l: 0.035 },
+  acrobat: { hz: 2.8, t: 0.05, aF: 0.14, aB: 0.14, l: 0.035, alt: true },
+  shadow: { hz: 3.2, t: 0.025, aF: 0.07, aB: 0.11, l: 0.025, alt: true },
+  controller: { hz: 1.5, t: 0.02, aF: 0.1, aB: 0.08, l: 0.018, tick: true },
+  support: { hz: 1.4, t: 0.025, aF: 0.1, aB: 0.1, l: 0.018, alt: true },
+  psionic: { hz: 1.1, t: 0.018, aF: 0.08, aB: 0.04, l: 0.012, heart: true },
+  alchemist: { hz: 2.6, t: 0.04, aF: 0.12, aB: 0.1, l: 0.028, jitter: true },
+  fencer: { hz: 2.2, t: 0.025, aF: 0.06, aB: 0.08, l: 0.026, step: true },
+  speedster: { hz: 8.5, t: 0.04, aF: 0.12, aB: 0.14, l: 0.055, jitter: true },
+  monarch: { hz: 0.9, t: 0.018, aF: 0.04, aB: 0.04, l: 0.012 },
+  hybrid: { hz: 3.8, t: 0.03, aF: 0.11, aB: 0.11, l: 0.032, alt: true },
+};
 const pairHash = (a: Power, b: Power) => [a, b].sort().join("+").split("").reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 /** The rest stance this fighter stands in. */
 function stanceOf(def: FighterDef): Pose {
@@ -430,7 +461,7 @@ function stanceOf(def: FighterDef): Pose {
   if (qs && !def.parents) return qs;
   if (def.parents) return HYBRID_STANCES[pairHash(def.parents[0], def.parents[1]) % HYBRID_STANCES.length];
   if (isRosterSelf(def)) return ROSTER_STANCE[def.id] ?? STANCE;
-  return STANCE;
+  return STYLE_STANCE[fightingStyleOf(def)];
 }
 /** The rest stance with this fighter's own breathing on top. */
 function idlePose(f: Fighter, gt: number): Pose {
@@ -467,6 +498,8 @@ function idlePose(f: Fighter, gt: number): Pose {
   // Pyro bounces like a boxer, Cryo barely moves, Electro twitches, Terra heaves, Aero and Hydro flow, Tele and Chrono tick,
   // Shift never moves the same way twice
   if (ri) return idleWith(st, ri, gt * ri.hz + f.key);
+  const styleIdle = STYLE_IDLE[fightingStyleOf(f.def)];
+  if (styleIdle) return idleWith(st, styleIdle, gt * styleIdle.hz + f.key);
   const b = Math.sin(gt * 4 + f.key);
   return { ...STANCE, t: STANCE.t + b * 0.03, aF2: STANCE.aF2 + b * 0.08, aB2: STANCE.aB2 - b * 0.06 };
 }
@@ -608,6 +641,40 @@ const ANIMS: Record<Anim, { wind: Partial<Pose>; strike: Partial<Pose> }> = {
     strike: { t: 0.65, aF1: 1.72, aF2: 1.65, aB1: -0.75, aB2: -0.5, lF1: 1.05, lF2: 0.3, lB1: -0.85, lB2: -0.6 },
   },
 };
+
+/** Style the existing move envelope rather than replacing move timing or combat damage. */
+function styledAnim(style: FightingStyle, anim: { wind: Partial<Pose>; strike: Partial<Pose> }) {
+  const wind = { ...anim.wind };
+  const strike = { ...anim.strike };
+  if (style === "striker" || style === "fencer") {
+    wind.t = (wind.t ?? 0) - 0.08;
+    strike.t = (strike.t ?? 0) + 0.1;
+  } else if (style === "grappler") {
+    wind.lF1 = (wind.lF1 ?? 0.3) + 0.12;
+    wind.lB1 = (wind.lB1 ?? -0.25) - 0.08;
+    strike.t = (strike.t ?? 0) + 0.18;
+  } else if (style === "acrobat" || style === "speedster") {
+    wind.t = (wind.t ?? 0) + 0.12;
+    strike.t = (strike.t ?? 0) - 0.06;
+  } else if (style === "shadow") {
+    wind.t = (wind.t ?? 0) - 0.16;
+    strike.aF2 = (strike.aF2 ?? 1.6) - 0.15;
+  } else if (style === "caster" || style === "psionic") {
+    wind.aF1 = (wind.aF1 ?? 0.4) - 0.18;
+    wind.aB1 = (wind.aB1 ?? 0.3) - 0.18;
+    strike.aF2 = (strike.aF2 ?? 1.6) + 0.16;
+  } else if (style === "monarch") {
+    wind.t = (wind.t ?? 0) - 0.1;
+    strike.t = (strike.t ?? 0) - 0.08;
+  } else if (style === "support") {
+    wind.aF1 = (wind.aF1 ?? 0.4) + 0.12;
+    wind.aB1 = (wind.aB1 ?? 0.3) + 0.12;
+  } else if (style === "alchemist") {
+    wind.t = (wind.t ?? 0) + 0.08;
+    strike.lF1 = (strike.lF1 ?? 0.5) - 0.08;
+  }
+  return { wind, strike };
+}
 
 // ---------- element looks ----------
 const FX: Record<Power, { shape: PShape; add: boolean; grav: number }> = advFill({
@@ -3187,10 +3254,15 @@ function tickFighter(g: Game, f: Fighter, dt: number) {
     const a = f.act;
     const m = a.move;
     // the Hollow King reaps overhead with both arms, whatever the move's own animation
-    const anim = ANIMS[(f.def.boss === "hollow" || f.def.boss === "carnael") && m.kind === "melee" ? "slam" : m.anim];
+    const baseAnim = ANIMS[(f.def.boss === "hollow" || f.def.boss === "carnael") && m.kind === "melee" ? "slam" : m.anim];
+    const anim = styledAnim(fightingStyleOf(f.def), baseAnim);
     const base = f.jugg ? FLY : f.onGround ? stanceOf(f.def) : AIR;
     if (a.t < m.wind) target_ = { ...base, ...anim.wind };
-    else if (a.t < m.wind + m.act + m.rec * 0.5) { target_ = { ...base, ...anim.strike }; k = 40; }
+    else if (a.t < m.wind + m.act + m.rec * 0.5) {
+      target_ = { ...base, ...anim.strike };
+      const style = fightingStyleOf(f.def);
+      k = style === "speedster" || style === "acrobat" ? 54 : style === "grappler" || style === "monarch" ? 30 : 40;
+    }
     else target_ = base;
   } else if (f.jugg) {
     const sw = Math.sin(g.t * 5 + f.key);

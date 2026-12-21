@@ -41,6 +41,44 @@ export function advFill<T>(r: Record<Exclude<Power, AdvPower>, T>): Record<Power
 
 export type Role = "attacker" | "control" | "tank" | "support" | "trickster";
 
+/** A fighter's broad combat language. It changes stance, idle motion and strike envelopes in the arena. */
+export type FightingStyle =
+  | "striker" | "caster" | "grappler" | "acrobat" | "shadow" | "controller"
+  | "support" | "psionic" | "alchemist" | "fencer" | "speedster" | "monarch" | "hybrid";
+
+const POWER_STYLES: Record<Power, FightingStyle> = {
+  pyro: "striker", cryo: "caster", electro: "speedster", terra: "grappler", aero: "acrobat",
+  hydro: "controller", umbra: "shadow", lux: "monarch", gravi: "grappler", tele: "caster",
+  vita: "support", toxi: "alchemist", chrono: "controller", magneto: "grappler", psy: "psionic",
+  shift: "hybrid", nova: "monarch",
+  spatio: "caster", hexizon: "monarch", gamma: "grappler", velo: "speedster", portal: "caster",
+  sono: "controller", paper: "acrobat", crys: "grappler", sand: "controller", pastrift: "shadow",
+  merc: "fencer", alch: "alchemist", nadir: "monarch",
+  plasma: "speedster", flora: "support", chaos: "acrobat",
+  smoke: "shadow", aurora: "monarch", glass: "fencer", thread: "controller", swarm: "alchemist", rust: "grappler",
+  blaze: "striker", rime: "caster", volt: "speedster", tide: "support", quake: "grappler", gale: "acrobat", eclipse: "shadow",
+};
+
+export function fightingStyleOf(def: FighterDef): FightingStyle {
+  if (def.style) return def.style;
+  if (def.boss) return def.boss === "zenith" || def.boss === "astra" || def.boss === "pentarch" || def.boss === "zenaeon"
+    ? "monarch" : "hybrid";
+  if (def.custom) {
+    return def.role === "attacker" ? "striker" : def.role === "tank" ? "grappler"
+      : def.role === "support" ? "support" : def.role === "trickster" ? "shadow" : "controller";
+  }
+  if (def.parents) return "hybrid";
+  if (def.minion) return def.role === "attacker" ? "striker" : def.role === "tank" ? "grappler"
+    : def.role === "support" ? "support" : def.role === "trickster" ? "shadow" : "caster";
+  return POWER_STYLES[def.id] ?? ({ attacker: "striker", control: "controller", tank: "grappler", support: "support", trickster: "shadow" } as const)[def.role];
+}
+
+export const FIGHTING_STYLE_NAMES: Record<FightingStyle, string> = {
+  striker: "Striker", caster: "Caster", grappler: "Grappler", acrobat: "Acrobat",
+  shadow: "Shadow", controller: "Controller", support: "Support", psionic: "Psionic",
+  alchemist: "Alchemist", fencer: "Fencer", speedster: "Speedster", monarch: "Monarch", hybrid: "Hybrid",
+};
+
 /** What a move does in the fight. */
 export type MoveKind =
   | "melee"      // strike in front
@@ -120,6 +158,8 @@ export type FighterDef = {
   name: string;
   power: string;
   role: Role;
+  /** Distinct combat language used by the arena's stance and attack animation. */
+  style?: FightingStyle;
   ability: string;
   color: string;
   glow: string;
