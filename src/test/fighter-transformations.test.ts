@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FIGHTERS } from "@/game/lib/fighters";
+import { ADVANCED, FIGHTERS, FIGHTING_STYLE_NAMES, QUESTERS, fightingStyleOf } from "@/game/lib/fighters";
+import { BOSSES } from "@/game/lib/bosses";
 import { formsOf, FORMS, PERFECTED_FLAME } from "@/game/lib/forms";
 import { newGame, nextForm, pursueAirCombo, step } from "@/game/lib/arena-engine";
 import { formAppearance, FORM_INK, WHITE_INFERNO_BODY } from "@/game/lib/fighter-form-designs";
@@ -17,6 +18,14 @@ function fight() {
 }
 
 describe("Main fighter transformations", () => {
+  it("assigns a named fighting style to every roster and Story boss fighter", () => {
+    const fighters = [...FIGHTERS, ...QUESTERS, ...ADVANCED, ...Object.values(BOSSES)];
+    expect(fighters.length).toBeGreaterThan(0);
+    for (const fighter of fighters) {
+      const style = fightingStyleOf(fighter);
+      expect(FIGHTING_STYLE_NAMES[style]).toBeTruthy();
+    }
+  });
   it("adds exactly two forms to Pyro while preserving his first two", () => {
     expect(formsOf("pyro")).toHaveLength(4);
     expect(formsOf("pyro").slice(0, 2)).toEqual([FORMS.pyro, PERFECTED_FLAME]);
